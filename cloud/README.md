@@ -6,8 +6,8 @@ everything the pipeline needs has to come from GitHub or from `cloud/setup.sh`.
 | Local (Mac)                                   | Cloud                                                        |
 |-----------------------------------------------|--------------------------------------------------------------|
 | project folder `~/Documents/Claude/MachineLearning` | repo checkout (cwd)                                     |
-| `engine/voice.py` (Kokoro, PyTorch, HuggingFace weights) | `cloud/tts.py` (same Kokoro v1.0 model via ONNX, weights from GitHub releases) |
-| `engine/words.py` + kinetic-multicam Whisper venv | not needed: `cloud/tts.py` writes exact word timings from Kokoro's own durations |
+| `engine/voice.py` (kokoro-onnx, model in `~/.cache/kokoro`) | `cloud/tts.py`: same model and voice, plus durations. `setup.sh` links `~/.cache/kokoro` -> `models/`, so `voice.py` runs too |
+| `engine/words.py` + kinetic-multicam Whisper venv | not needed: `cloud/tts.py` writes `[[word, start], ...]` from Kokoro's own durations |
 | Mac browser                                   | preinstalled Chromium, Playwright pinned by `cloud/setup.sh` |
 | routine prompt with `/Users/...` paths        | `cloud/ROUTINE.md`                                           |
 
@@ -33,9 +33,9 @@ Still needed, because these can't be done from the cloud:
    `claude/zen-shannon-8ddljy` branch. The cloud proxy blocks repository settings changes, so this has to
    be done by hand. Until then the routine still works, because that branch is identical to `main`.
 
-## Tested in the cloud container (2026-12-07)
-- `cloud/setup.sh` runs. The model download is about 350 MB and takes a few seconds.
-- `cloud/tts.py` with `af_heart` speaks about 28 s of audio in about 8 s on 4 CPUs. The WAV length equals the sum of
-  Kokoro's durations exactly, and word boundaries are right even when espeak merges words ("on the").
-- Python Playwright 1.63.0 launches the preinstalled Chromium.
-- Not tested: `engine/render.py`, `build.py` and the stages, because they are not in the repo yet.
+## Tested in the cloud container (2026-12-07, on part 01)
+- `cloud/setup.sh` runs; the models (about 350 MB) download in a few seconds.
+- `engine/voice.py` runs unchanged and gives the same 178.0 s as the Mac.
+- `cloud/tts.py` gives 182.5 s (short pauses after commas and full stops), with 507 words timed in 50 s on 4 CPUs.
+- `build/part-01/build.py` runs on those timings unchanged. Every `W.at()` beat lands on the phrase it names.
+- `engine/render.py` previews and renders unchanged at about 21 frames/s (720x1280).

@@ -43,11 +43,12 @@ mkdir -p build/part-NN audio
 .venv/bin/python cloud/tts.py script/part-NN-<slug>.txt audio/part-NN-<slug>.wav --voice af_heart \
   --words build/part-NN/words.json --transcript build/part-NN/transcript.txt
 ```
-This replaces `engine/voice.py` + `engine/words.py` in the cloud: Whisper models cannot be downloaded here
-(HuggingFace is blocked), and none is needed. Word times come from Kokoro's own per-phoneme durations, so
-they are exact. `words.json` has the faster-whisper shape (`words: [{word,start,end}]`, plus `segments`).
-If `build.py` / the `W` helper expects a different shape, add a small adapter in `build.py`
-(or `engine/`) that reads this one, and never break older episodes.
+This replaces `engine/voice.py` + `engine/words.py` in the cloud. Whisper models can't be downloaded here
+(HuggingFace is blocked), and none is needed: the voice is the same Kokoro v1.0 `af_heart` through `kokoro-onnx`,
+and word times come from Kokoro's own per-phoneme durations, so they are exact. `words.json` is
+`[[word, start], ...]`, the format `engine/s3lib.Words` reads. Because the words are the script's own
+(e.g. "twelve", not Whisper's "12"), copy `W.at("...")` phrases straight from the script. The voice runs about 3% slower than
+`engine/voice.py` because of short pauses after commas and full stops, which is expected.
 
 Pronunciation check: `transcript.txt` shows every word with the phonemes Kokoro speaks, e.g.
 `np/ˌɛnpˈiː/`, `L/ˈɛl/ R/ˈɑːɹ/`, `w/dˈʌbəljˌuː/`. Read it against the script. If a term will be said wrong
@@ -66,14 +67,14 @@ Pronunciation check: `transcript.txt` shows every word with the phonemes Kokoro 
   `../.venv/bin/python render.py ../build/part-NN/spec.json --preview <25-30 times spread over the video> ../build/part-NN/sheet.png`
   and `--frames <3 busy times> ../build/part-NN/big.jpg`. Look at the images. Fix overlapping text, text
   outside the stage, the wrong line boxed, beats landing early/late, blank chips. Re-preview until clean.
-- Browser: Playwright uses the preinstalled Chromium in `/opt/pw-browsers`. If `render.py` hard-codes a Mac
-  browser path, make it fall back to Playwright's default when that path does not exist.
+- Browser: Playwright uses the preinstalled Chromium in `/opt/pw-browsers`. `cloud/setup.sh` pins the matching
+  Playwright version, and `render.py` works unchanged (tested on part 01).
 
 ## 5. Render and check
-- Render from `engine/` in chunks of 2000 frames so each command finishes within the tool timeout:
-  `../.venv/bin/python render.py ../build/part-NN/spec.json ../build/part-NN/p0.mp4 - 0 2000`, then
-  `- 2000 4000`, ... up to the frame count (duration x 30). 4 CPUs here: chunks may be run in the background
-  in parallel (at most 2 at a time).
+- Render from `engine/` in chunks of 1500 frames (about 70 s each here, at about 21 frames/s) so each command
+  finishes within the tool timeout:
+  `../.venv/bin/python render.py ../build/part-NN/spec.json ../build/part-NN/p0.mp4 - 0 1500`, then
+  `p1.mp4 - 1500 3000`, ... up to the frame count that render.py prints (duration x 30).
 - Join and add the voice, inside `build/part-NN/`:
   `printf "file p0.mp4\nfile p1.mp4\n..." > parts.txt && ffmpeg -v error -y -f concat -safe 0 -i parts.txt -i ../../audio/part-NN-<slug>.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart part-NN-<slug>.mp4`
   then delete the `p*.mp4` chunks and `parts.txt`.

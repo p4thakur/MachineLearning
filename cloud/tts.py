@@ -1,61 +1,37 @@
-"""Cloud voice + word timings for "ML, Line by Line" in one step.
+"""Cloud voice + word timings for "ML, Line by Line": engine/voice.py + engine/words.py in one step.
 
-    .venv/bin/python cloud/tts.py script/part-NN-x.txt audio/part-NN-x.wav \
-        --voice af_heart --words build/part-NN/words.json --transcript build/part-NN/transcript.txt
+    .venv/bin/python cloud/tts.py script/part-NN-x.txt audio/part-NN-x.wav --voice af_heart \
+        --words build/part-NN/words.json --transcript build/part-NN/transcript.txt
 
-Same Kokoro v1.0 voice (af_heart) as the local pipeline, run through ONNX. Word times are exact:
-they come from Kokoro's own per-phoneme durations (1 duration unit = 600 samples at 24 kHz),
-so there is no speech recognition step, and none of its timing errors.
+Audio: the same Kokoro v1.0 voice and layout as engine/voice.py (0.25 s lead, one Kokoro call per
+paragraph, 0.45 s gap). It runs models/kokoro-v1.0-dur.onnx (made by cloud/make_dur_model.py), which
+exposes Kokoro's per-phoneme durations, so kokoro-onnx's create_timed() returns phoneme timings.
+With timings, kokoro-onnx also adds its short sentence/clause pauses after every mark, so the voice
+runs about 3% longer than engine/voice.py. Word times are exact; no Whisper is needed (its models
+can't be downloaded in the cloud).
 
-words.json has the faster-whisper shape the local words.py is expected to emit:
-  {"text": ..., "duration": s, "words": [{"word","start","end"}], "segments": [{"start","end","text","words"}]}
-transcript.txt lists every paragraph as  word  /phonemes/  start-end  so pronunciation can be
-checked by reading how espeak will say each term (e.g. "np" -> /ˌɛnpˈiː/).
+words.json is [[word, start], ...] like engine/words.py, but the words are the script's own
+("twelve", not Whisper's "12"), so W.at() phrases can be copied straight from the script.
+transcript.txt shows each word as word[start]/phonemes/ for the pronunciation check.
 """
-import argparse, json, re, sys
+import argparse, json, sys
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-ROOT = Path(__file__).resolve().parent.parent
-MODELS = ROOT / "models"
-SR, HOP = 24000, 600
-SENT_GAP, PARA_GAP, LEAD, TAIL = 0.25, 0.6, 0.3, 0.6
-MAX_TOK = 500
+MODELS = Path(__file__).resolve().parent.parent / "models"
+SR, LEAD, GAP = 24000, 0.25, 0.45
 
 
-def sentences(par):
-    return [s for s in re.split(r"(?<=[.!?])\s+", par.strip()) if s]
-
-
-def chunks(sent, k):
-    """Split a sentence that phonemizes past the token limit at commas, then at words."""
-    if len(k.tokenizer.phonemize(sent, "en-us")) <= MAX_TOK:
-        return [sent]
-    parts = re.split(r"(?<=[,;:])\s+", sent)
-    if len(parts) == 1:
-        w = sent.split()
-        parts = [" ".join(w[: len(w) // 2]), " ".join(w[len(w) // 2:])]
-    return [c for p in parts for c in chunks(p, k)]
-
-
-def word_spans(words, ph, k):
-    """Map each text word to a [start, end) range of phoneme characters in ph."""
-    groups, pos = [], 0
-    for g in ph.split(" "):
-        groups.append((pos, pos + len(g)))
-        pos += len(g) + 1
-    lens = [max(1, len(k.tokenizer.phonemize(w, "en-us").replace(" ", ""))) for w in words]
-    if len(groups) == len(words):
-        return groups
-    # espeak merged words ("on the" -> "ɔnðə") or split one: align words to phoneme groups with a
-    # small DP (1:1, up to 3 words in one group, or one word over up to 3 groups), cost = length gap
-    W, G = len(words), len(groups)
-    glen = [b - a for a, b in groups]
-    INF = float("inf")
+def align(words, groups, k, lang):
+    """Map text words onto espeak's phoneme word-groups. Usually 1:1, but espeak merges some
+    ("on the" -> "ɔnðə"). DP over (1:1, 2-3 words in one group, 1 word over 2-3 groups),
+    cost = phoneme-length gap. Returns, per word, (first group, last group, share start, share end)."""
+    lens = [max(1, len(k.tokenizer.phonemize(w, lang).replace(" ", ""))) for w in words]
+    glen = [len(g) for g in groups]
+    W, G, INF = len(words), len(groups), float("inf")
     cost = [[INF] * (G + 1) for _ in range(W + 1)]
     back = [[None] * (G + 1) for _ in range(W + 1)]
     cost[0][0] = 0
@@ -67,91 +43,76 @@ def word_spans(words, ph, k):
                 if i + dw <= W and j + dg <= G:
                     c = cost[i][j] + abs(sum(lens[i:i + dw]) - sum(glen[j:j + dg])) + (dw + dg - 2) * 0.5
                     if c < cost[i + dw][j + dg]:
-                        cost[i + dw][j + dg] = c; back[i + dw][j + dg] = (dw, dg)
-    if cost[W][G] == INF:  # give up: spread words over the string by their own lengths
-        total, acc, out = sum(lens), 0, []
-        for L in lens:
-            a0 = round(acc / total * len(ph)); acc += L
-            out.append((a0, round(acc / total * len(ph))))
-        return out
+                        cost[i + dw][j + dg], back[i + dw][j + dg] = c, (dw, dg)
+    if cost[W][G] == INF:
+        raise SystemExit(f"cannot align words to phonemes: {' '.join(words)[:80]}")
     out, i, j = [], W, G
     while i or j:
         dw, dg = back[i][j]
-        a0, b0 = groups[j - dg][0], groups[j - 1][1]
-        ws = lens[i - dw:i]
-        acc, part = 0, []
-        for L in ws:  # several words in one group: split it by their own lengths
-            s0 = a0 + round(acc / sum(ws) * (b0 - a0)); acc += L
-            part.append((s0, a0 + round(acc / sum(ws) * (b0 - a0))))
+        ws, acc = lens[i - dw:i], 0
+        part = []
+        for L in ws:
+            part.append((j - dg, j - 1, acc / sum(ws), (acc + L) / sum(ws))); acc += L
         out = part + out
         i, j = i - dw, j - dg
     return out
 
 
-def synth(text, voice, k, sess, style_table):
-    ph = k.tokenizer.phonemize(text, "en-us")
-    tok = k.tokenizer.tokenize(ph)
-    style = style_table[len(tok)].reshape(1, 256).astype(np.float32)
-    audio, dur = sess.run(None, {"tokens": np.array([[0, *tok, 0]], dtype=np.int64),
-                                 "style": style, "speed": np.ones(1, dtype=np.float32)})
-    dur = dur.ravel().astype(int)
-    assert len(dur) == len(tok) + 2 and dur.sum() * HOP == len(audio), "duration/audio mismatch"
-    edges = np.concatenate([[0], np.cumsum(dur)]) * HOP / SR  # edges[i] = start of token i (0 = pad)
+def timed_words(text, timings, k, lang):
+    """Turn kokoro-onnx phoneme timings into [{word, start, phonemes}] for the words of text."""
+    groups, cur = [], []
+    for t in timings:
+        if t.phoneme == " ":
+            if cur:
+                groups.append(cur); cur = []
+        else:
+            cur.append(t)
+    if cur:
+        groups.append(cur)
     words = text.split()
-    spans = word_spans(words, ph, k)
-    # phoneme char j is token j+1 (tokenize keeps one token per char for Kokoro's vocab)
-    if len(tok) != len(ph):
-        keep = [c for c in ph if c in k.tokenizer.vocab]
-        assert len(keep) == len(tok), "tokenizer dropped characters; cannot map timings"
-    timed = []
-    for w, (a, b) in zip(words, spans):
-        a, b = min(a, len(ph) - 1), max(min(b, len(ph)), a + 1)
-        timed.append({"word": w, "start": float(edges[a + 1]), "end": float(edges[b + 1]),
-                      "phonemes": ph[a:b]})
-    return audio.astype(np.float32), timed
+    res = []
+    for w, (g0, g1, f0, f1) in zip(words, align(words, ["".join(p.phoneme for p in g) for g in groups], k, lang)):
+        ph = [p for g in groups[g0:g1 + 1] for p in g]
+        a = ph[min(int(f0 * len(ph) + 0.5), len(ph) - 1)]
+        b = ph[max(int(f1 * len(ph) + 0.5) - 1, 0)]
+        res.append({"word": w, "start": a.start, "phonemes": "".join(
+            p.phoneme for p in ph[int(f0 * len(ph) + 0.5):int(f1 * len(ph) + 0.5)])})
+    return res
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script"); ap.add_argument("wav")
-    ap.add_argument("--voice", default="af_heart")
+    ap.add_argument("--voice", default="af_heart"); ap.add_argument("--speed", type=float, default=1.0)
+    ap.add_argument("--gap", type=float, default=GAP)
     ap.add_argument("--words", required=True); ap.add_argument("--transcript", required=True)
     a = ap.parse_args()
+    lang = "en-us" if a.voice[0] == "a" else "en-gb"
 
-    k = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"))
-    sess = ort.InferenceSession(str(MODELS / "kokoro-v1.0-dur.onnx"))
-    style_table = k.get_voice_style(a.voice)
+    k = Kokoro(str(MODELS / "kokoro-v1.0-dur.onnx"), str(MODELS / "voices-v1.0.bin"))
+    assert k.has_timings, "models/kokoro-v1.0-dur.onnx has no duration output: run cloud/setup.sh"
 
-    pars = [p.strip() for p in Path(a.script).read_text().split("\n\n") if p.strip()]
-    pieces, words, segs, lines, t = [np.zeros(int(LEAD * SR), np.float32)], [], [], [], LEAD
-    for pi, par in enumerate(pars):
-        seg_words = []
-        sents = sentences(par.replace("\n", " "))
-        for si, s in enumerate(sents):
-            for c in chunks(s, k):
-                audio, timed = synth(c, a.voice, k, sess, style_table)
-                for w in timed:
-                    w["start"] = round(w["start"] + t, 3); w["end"] = round(w["end"] + t, 3)
-                seg_words += timed
-                pieces.append(audio); t += len(audio) / SR
-            gap = PARA_GAP if si == len(sents) - 1 else SENT_GAP
-            pieces.append(np.zeros(int(gap * SR), np.float32)); t += int(gap * SR) / SR
-        segs.append({"start": seg_words[0]["start"], "end": seg_words[-1]["end"], "text": par,
-                     "words": [{k2: w[k2] for k2 in ("word", "start", "end")} for w in seg_words]})
-        words += seg_words
-        lines.append(f"[{seg_words[0]['start']:7.2f}] " + " ".join(
-            f"{w['word']}/{w['phonemes']}/" for w in seg_words))
-    pieces.append(np.zeros(int(TAIL * SR), np.float32))
+    pars = [" ".join(p.split()) for p in Path(a.script).read_text().split("\n\n") if p.strip()]
+    pieces, words, lines, t = [np.zeros(int(SR * LEAD), np.float32)], [], [], LEAD
+    for i, par in enumerate(pars):
+        audio, sr, timings = k.create_timed(par, a.voice, speed=a.speed, lang=lang)
+        seg = timed_words(par, timings, k, lang)
+        for w in seg:
+            w["start"] += t
+        words += seg
+        lines.append(" ".join(f"{w['word']}[{w['start']:.2f}]/{w['phonemes']}/" for w in seg))
+        gap = np.zeros(int(SR * a.gap), np.float32)
+        pieces += [audio.astype(np.float32), gap]
+        t += (len(audio) + len(gap)) / SR
+        print(f"{i + 1}/{len(pars)}  {len(audio) / SR:5.1f}s  {par[:60]}", file=sys.stderr)
     audio = np.concatenate(pieces)
 
-    Path(a.wav).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.words).parent.mkdir(parents=True, exist_ok=True)
+    for f in (a.wav, a.words, a.transcript):
+        Path(f).parent.mkdir(parents=True, exist_ok=True)
     sf.write(a.wav, audio, SR)
-    out = {"text": "\n\n".join(pars), "duration": round(len(audio) / SR, 3),
-           "words": [{k2: w[k2] for k2 in ("word", "start", "end")} for w in words], "segments": segs}
-    Path(a.words).write_text(json.dumps(out, indent=1, ensure_ascii=False))
-    Path(a.transcript).write_text("\n\n".join(lines) + "\n")
-    print(f"{a.wav}: {len(audio) / SR:.2f} s, {len(words)} words", file=sys.stderr)
+    Path(a.words).write_text(json.dumps([[w["word"], round(w["start"], 2)] for w in words]))
+    Path(a.transcript).write_text("\n".join(lines) + "\n")
+    print(f"wrote {a.wav} {len(audio) / SR:.1f}s, {len(words)} words", file=sys.stderr)
 
 
 if __name__ == "__main__":
