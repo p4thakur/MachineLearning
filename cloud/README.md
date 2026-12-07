@@ -14,26 +14,24 @@ everything the pipeline needs has to come from GitHub or from `cloud/setup.sh`.
 Why the voice and timing changed: the cloud network policy blocks huggingface.co and the Whisper model
 hosts. GitHub and PyPI are reachable.
 
-## One-time steps (on your Mac)
+## One-time steps
 
-1. Push the project to GitHub. Nothing is there yet. `.venv/`, `reference/` and WAV files stay out
-   (see `.gitignore`).
+Already done from the cloud: `cloud/`, `.gitignore` and `CLAUDE.md` are on `main`. `CLAUDE.md` makes a
+session whose prompt is only the repo URL follow `cloud/ROUTINE.md`, so the routine's prompt can stay as it is.
+
+Still needed, because these can't be done from the cloud:
+1. On your Mac, push the project:
    ```
    cd ~/Documents/Claude/MachineLearning
-   git fetch origin claude/zen-shannon-8ddljy
-   git checkout origin/claude/zen-shannon-8ddljy -- cloud .gitignore   # merge your own ignores if you had a .gitignore
-   git add -A && git commit -m "Add project + cloud pipeline"
+   git pull --no-rebase --allow-unrelated-histories origin main   # brings in cloud/, CLAUDE.md, .gitignore
+   git add -A && git commit -m "Add project"
    git push -u origin main
    ```
-   If any rendered MP4 is over 100 MB, either track MP4s with Git LFS before committing
-   (`git lfs track "build/**/*.mp4"`) or leave the MP4s out.
-2. On GitHub, make `main` the default branch (Settings > Branches), then delete the
-   `claude/zen-shannon-8ddljy` branch.
-3. Change the scheduled routine's prompt (claude.ai/code > Routines > MachineLeanring) to:
-   > Follow cloud/ROUTINE.md in this repository exactly.
-
-   Keep the repository `p4thakur/MachineLearning`. The routine also has to be allowed to push to `main`.
-4. Optional, for a faster start: put `bash cloud/setup.sh` in the cloud environment's setup script.
+   If `.gitignore` conflicts, keep both sets of lines. If any MP4 is over 100 MB, track MP4s with LFS first
+   (`git lfs track "build/**/*.mp4"`) or leave them out.
+2. On GitHub, open Settings > General > Default branch, switch it to `main`, then delete the
+   `claude/zen-shannon-8ddljy` branch. The cloud proxy blocks repository settings changes, so this has to
+   be done by hand. Until then the routine still works, because that branch is identical to `main`.
 
 ## Tested in the cloud container (2026-12-07)
 - `cloud/setup.sh` runs. The model download is about 350 MB and takes a few seconds.
