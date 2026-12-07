@@ -1,0 +1,27 @@
+You think the learning rate is a minor detail? It is the one number that decides whether a model learns in a blink, crawls forever, or blows up.
+
+In this video, I will show you all three, in one program of twelve lines.
+
+Here is the task, the same as last time. We have four points. x is one, two, three, four. y is three, five, seven, nine. The model is the line y equals w times x, plus b, and gradient descent walks it downhill. The learning rate, L R, is how big each step is. So we will train the same line three times, with three different learning rates, and compare the loss after twenty steps.
+
+The first line imports numpy as np. Then np dot array writes down x and y, the same four points.
+
+Now the outer for loop takes L R from a list: zero point zero zero one, zero point zero five, and zero point two. Each one gets its own full training run.
+
+Inside it, w and b restart at zero, so every run begins from the same flat line. The inner for loop trains for twenty steps.
+
+These four lines are the same as before. The error, the gradient d w, the gradient d b, and the step. Minus equals moves w and b against their gradients, scaled by L R. That scale is the only thing that changes between runs.
+
+After the loop, np dot mean of the squared error gives the loss. And print shows each learning rate next to its loss.
+
+Start with the small one, L R zero point zero zero one. After step one, w is only zero point zero three five, and the loss barely moves, from forty-one to thirty-nine point six. The steps are tiny. After twenty steps, the loss is still twenty point nine. It is heading the right way, but it would need thousands of steps.
+
+Now zero point zero five, the one from part one. After step one, w is one point seven five, and the loss is one point one. After twenty steps, the loss is zero point zero zero seven five. It landed.
+
+Now zero point two. After step one, w jumps to seven. The right answer is two. The step was so big that it flew past the bottom and landed high on the other side of the bowl. The loss is two hundred twenty-four, worse than the forty-one we started with.
+
+After step two, w is minus nine point four, and the loss is one thousand two hundred twenty-nine. Every step overshoots further than the last. After twenty steps, the loss is two point four one times ten to the sixteen.
+
+So the learning rate is a step size. Too small, and you crawl. Too big, and you overshoot, and the loss explodes. Just right, and you land.
+
+In part three, you'll see what happens when every point has not one input but many, and w stops being a single number and becomes a whole vector.
