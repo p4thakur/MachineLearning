@@ -1,0 +1,8 @@
+.venv/
+reference/
+models/
+*.wav
+__pycache__/
+build/*/p[0-9]*.mp4
+build/*/parts.txt
+.DS_Store
