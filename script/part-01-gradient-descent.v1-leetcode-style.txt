@@ -1,0 +1,37 @@
+Today, the one idea under almost all of machine learning. Gradient descent.
+
+Here is the plan. A model makes a guess, and we measure how wrong it is. Then we ask which way to nudge each number to be a little less wrong, and we nudge it. Repeat that enough times, and the model has learned.
+
+Our data is four points. x is one, two, three, four. y is three, five, seven, nine. The model is a line: y equals w times x, plus b. We have to find w and b. They are called the parameters.
+
+To measure how wrong a line is, take each point's miss, square it, and average. For a line at zero, the misses are three, five, seven and nine. Squared, that is nine, twenty-five, forty-nine, and eighty-one. The average is forty-one. That number is called the loss. Lower is better.
+
+The direct way is to guess. Try a hundred values for w, and a hundred for b. That is ten thousand lines to test. The bottleneck is that every new parameter multiplies the guesses by a hundred. A small neural network has a million parameters. Guessing would need a number with two million digits.
+
+Now the idea. For each parameter, ask one question: if it grows a tiny bit, does the loss go up or down, and how fast? That answer is called the gradient. If the gradient is negative, growing helps, so we grow it. We always step against the gradient. Downhill.
+
+Now the code. It has three parts.
+
+First, the start. w and b are both zero.
+
+Second, the slopes. For each point, err is the prediction minus the real y. Each err is added into dw, the gradient for w, and into db, the gradient for b. dw is scaled by x, because w is multiplied by x.
+
+Third, the step. w moves by the learning rate times dw, in the opposite direction. Same for b. The learning rate is how big each step is. Here it is zero point zero five. Then the loop repeats.
+
+Now run it. Step one. The line is at zero, so every prediction is zero. The errors are minus three, minus five, minus seven, minus nine. dw comes out to minus thirty-five. db is minus twelve. Both are negative, so both should grow.
+
+w steps to one point seven five. b steps to zero point six. The loss falls from forty-one to about one point one.
+
+Step two. w is about two point zero four, b is about zero point seven. The loss is now four hundredths.
+
+The steps get smaller by themselves, because the gradient shrinks as we get close. After a thousand steps, w is two, and b is one.
+
+To check it: two times one, plus one, is three. Two times four, plus one, is nine. Every point sits on the line. And for a new x of five, the model predicts eleven.
+
+One warning. Set the learning rate to zero point two, and step one jumps w to seven. The loss goes up to two hundred twenty-four, and then keeps exploding. Too big a step jumps over the valley.
+
+Each step makes one pass over the data: O of n, for n points. Only w, b and two gradients are stored: O of one space. And unlike guessing, adding a parameter adds just one more gradient, not a hundred times more work.
+
+So that is gradient descent. Measure how wrong you are, find which way is downhill, and take a small step. Repeat.
+
+Follow for more if you want to really understand how machine learning works. Code included.

@@ -1,0 +1,37 @@
+You think a machine learning model is magic? It is not. It is one loop, and you can write it in twelve lines of Python.
+
+In this video, I will show you how a model actually learns.
+
+Here is the task. We have four points. x is one, two, three, four. y is three, five, seven, nine. The model is a straight line: y equals w times x, plus b. It has to find w and b on its own. Those two numbers are called the parameters.
+
+You could guess. A hundred values for w and a hundred for b is ten thousand lines to test. But every new parameter multiplies that by a hundred, and real models have millions of parameters. So instead, the model follows the slope downhill. That is called gradient descent.
+
+The first line imports numpy, the library for arrays and math on whole arrays, under the short name np.
+
+Then np dot array writes down the data. x holds the four inputs, and y the right answer for each.
+
+w and b start at zero. The line is flat, and every guess is zero.
+
+L R is the learning rate, zero point zero five. It decides how big each step is.
+
+Now the for loop runs the training one thousand times.
+
+Its first line computes the prediction p. Because x is an array, w times x plus b gives all four predictions at once.
+
+err is the prediction minus the right answer, for every point.
+
+The next two lines are the gradients. d w says how the loss changes if w grows a tiny bit. It is two times the average of error times x. d b is the same for b, without the x. The loss here is the mean squared error: square every miss, then average.
+
+The last line is gradient descent. Minus equals moves w and b a small step against their gradients. If a gradient is negative, the parameter grows. Downhill, every time.
+
+Watch step one. The line is at zero, so the errors are minus three, minus five, minus seven, minus nine. The loss is forty-one. d w is minus thirty-five, and d b is minus twelve. Both are negative, so both grow.
+
+w jumps to one point seven five, b to zero point six, and the loss falls to about one point one.
+
+After step two, the loss is four hundredths. The steps shrink by themselves, because the gradient shrinks near the bottom.
+
+At the end, print shows w and b. Two, and one. So the line is y equals two x plus one. Two times one, plus one, is three. Two times four, plus one, is nine. Every point sits on the line.
+
+So learning is a prediction, an error, a gradient, and a small step, repeated. Neural networks, all the way up to large language models, train with a version of this same loop.
+
+In part two, you'll see what happens when the learning rate is too big, and why the loss can explode.
