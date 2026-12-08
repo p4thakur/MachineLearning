@@ -31,16 +31,17 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 |---|---|---|---|---|---|
 | 01 | 2026-12-07 | Gradient descent (fit a line), 12 lines of NumPy | scatter + line + loss curve, terminal prints `2.0 1.0` | built (Kokoro af_heart voice) | `script/part-01-gradient-descent.txt`, `code/part-01-gradient-descent.py`, `code/check_part_01.py`, `build/part-01/part-01-gradient-descent.mp4` |
 | 02 | 2026-12-07 | Learning rate: too small, just right, too big (12 lines of NumPy) | `lrates` (3 columns: line + loss + w, terminal results) | built (Kokoro af_heart voice) | `script/part-02-learning-rate.txt`, `code/part-02-learning-rate.py`, `code/check_part_02.py`, `build/part-02/part-02-learning-rate.mp4` |
+| 03 | 2026-12-08 | Linear regression with many features (10 lines of NumPy, w is a vector) | `weights` (table + weight bars + loss; teaser: overfit curve) | built (Kokoro af_heart voice) | `script/part-03-many-features.txt`, `code/part-03-many-features.py`, `code/check_part_03.py`, `build/part-03/part-03-many-features.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
 - 02 - learning rate on the same 4 points, 20 steps: lr 0.001 crawls (loss 20.9), 0.05 lands (0.0075), 0.2 overshoots (w 7, loss 224, 1,229 ... 2.41e16) - next: many features, w becomes a vector
+- 03 - X @ w, X.T @ err, 100 steps on 4 examples x 3 features (w 0 → 2, -1, 3; loss 21.5 → 6.6 → 0) - next: overfitting (a curve through every training point that misses a new point)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
 |---|---|---|---|
 | **Arc 1 - how a model learns** ||||
-| 03 | Linear regression with many features (NumPy, vectors) | weights vector updating as a bar row | bars + loss |
 | 04 | Train / test split and overfitting | a wiggly polynomial passing every point, failing new ones | scatter + curve |
 | 05 | Regularization (L2) | the wiggly curve calming as lambda grows | scatter + curve |
 | 06 | Logistic regression + sigmoid | 2D points, decision line rotating into place | 2D plane |
@@ -71,5 +72,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).

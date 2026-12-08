@@ -1,0 +1,29 @@
+You think a model with many inputs needs a whole new algorithm? It does not. The same gradient descent, with one small change, handles three inputs or three thousand.
+
+In this video, I will show you how, in one program of ten lines.
+
+Here is the task. We have four examples, and each one has three features. The first row of X is one, zero, two. The answers, y, are eight, two, three, three. The model predicts each answer as a weighted sum of the three features, one weight for each feature. So w is not one number anymore. It is a list of three, and gradient descent has to find all of them.
+
+The first line imports numpy as np. Then np dot array writes X as a grid, with four rows and three columns, and y as the four answers.
+
+Next, np dot zeros of three makes w: three weights, all starting at zero.
+
+The for loop runs one hundred steps. Inside it, e r r is X at w, minus y. The at sign is matrix multiplication. Each row of X is multiplied by w and added up, so one line makes all four predictions at once. Subtract y, and you have four errors.
+
+Now grad. X dot T flips X, so its three rows are the three features, and its four columns are the examples. X dot T at e r r multiplies each feature by the errors and adds them up. That is the gradient, one number for each weight. Two times that, divided by len of y, which is four, makes it an average, the same two times mean as in part one.
+
+Then w minus equals zero point one times grad. Every weight moves against its own gradient, all at once.
+
+After the loop, np dot mean of the squared error gives the loss. And print shows w, rounded to two places, and the loss.
+
+Now run it. At the start, w is all zeros, so every prediction is zero. The errors are minus eight, minus two, minus three, minus three, and the loss is twenty-one point five. The gradient is minus eight point five, minus five point five, minus ten point five. All negative, so all three weights go up.
+
+After step one, w is zero point eight five, zero point five five, one point zero five. The loss drops to six point six.
+
+Then the weights keep moving. The second weight rises at first, then turns around and sinks below zero. After one hundred steps, w is two, minus one, three, and the loss rounds to zero. Check the first row: one times two, plus two times three, is eight. That is the first answer.
+
+The negative weight means the second feature pulls the answer down, and gradient descent found that on its own.
+
+So many features is the same loop. Predict with the at sign, subtract the answers, flip with dot T to get one gradient per weight, and step.
+
+In part four, you'll see the danger of a model that fits too well: a curve that passes through every training point, and then gets a new point badly wrong.
