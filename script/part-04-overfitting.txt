@@ -1,0 +1,29 @@
+You think a model that fits every training point perfectly is the best model? It is not. It can be the worst one you have. A perfect score on the data it has seen can hide a model that has learned nothing.
+
+In this video, I will show you how to catch that, in one program of ten lines.
+
+Here is the task. We have eight points, and they roughly follow a line. The x values are zero to seven. The y values are two, one point five, six, five point five, ten point five, nine, fourteen point five, and fifteen point five. They are noisy, so no curve is exact.
+
+So we hold two points back. The points at x equals two and x equals five are the test points. The model never sees them while it learns. The other six are the training points. The question is not how well the model fits the points it has seen. The question is how well it does on the two it has not.
+
+The first line imports numpy as np. Then np dot a range of eight writes x as the numbers zero to seven. And np dot array writes y, the eight answers.
+
+Next, t r and t e are two lists of positions. T r holds the six training positions. T e holds the two test positions, two and five.
+
+The for loop tries two degrees: one, and five. Degree one is a straight line. Degree five is a curve with five bends.
+
+Inside it, c equals np dot poly fit. It takes only the training points, x at t r and y at t r, and finds the best polynomial of that degree. Then np dot poly val of c and x draws that curve at all eight positions, and calls it p.
+
+Now two losses. Seen is the mean squared error on the training points. New is the same thing on the test points. Same formula, different rows. And print shows the degree and both numbers, rounded to two places.
+
+Now run it. Degree one is a line. It lands at two point one nine times x, plus zero point five seven. On the training points, the error is one point four one. On the two test points, it is three point seven seven. A little worse on new points, as you would expect.
+
+Now degree five. Six training points, and a curve with six numbers to tune. So it can pass through every single one. The training error is zero. A perfect score.
+
+But look at the test points. At x equals two, the true answer is six, and the curve says one point nine. At x equals five, the truth is nine, and the curve says thirteen point nine. The test error is twenty point five three. That is more than five times worse than the plain line.
+
+Zero on the training data, and twenty on new data. That is overfitting. The curve did not learn the pattern. It memorized the noise.
+
+So the recap in one sentence: hold some points back, fit on the rest, and compare the seen error with the new error. When the seen error is tiny and the new error is big, the model memorized.
+
+In part five, you'll see a way to calm that wild curve: add a penalty on big weights, and watch the curve flatten back toward a line.
