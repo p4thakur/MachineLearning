@@ -1,0 +1,31 @@
+You think the answer to a wild curve is a simpler model? It is not. The answer is to keep the wild model, and make big numbers expensive.
+
+In this video, I will show you how, in one program of twelve lines.
+
+Here is the task. It is the same eight points as last time. The same six training points, and the same two test points, at x equals two and x equals five. Last time, a curve with six weights hit every training point, and missed the test points by twenty point five three. This time we keep that same curve, and we punish it for using huge weights.
+
+The first four lines are old friends. Import numpy as np, then x, then y, then the two lists, t r and t e.
+
+Line five is new. F equals np dot vander of x divided by seven, and six. Vander builds a grid of powers. Each row is one point, and the six columns are x to the fifth, x to the fourth, down to x to the zero, which is just one. Dividing x by seven first keeps every column between zero and one. Now a straight multiply by six weights draws the curve.
+
+The loop tries four values of lambda: zero, zero point one, one, and ten. Lambda is the price of a big weight.
+
+Inside it, M equals F at t r, dot T, at, F at t r, plus lambda times np dot eye of six. The at sign multiplies matrices. F at t r, dot T, flips the grid, so this product measures how the training columns line up. And np dot eye of six is a six by six grid, with ones on the diagonal and zeros everywhere else. Adding lambda times it is the whole trick. It puts a price on every weight.
+
+Then w equals np dot linalg dot solve of M, and F at t r, dot T, at, y at t r. Solve finds the six weights that fit, with the price included. Then p equals F at w, the curve at all eight positions.
+
+Seen and new are the same two losses as before, the mean squared error on the training rows, and on the test rows. And print shows lambda, the biggest weight, found with np dot abs and dot max, and both errors.
+
+Now run it. With lambda zero, no price. The biggest weight is nine hundred eighty three point seven. The training error is zero, and the test error is twenty point five three. The same wild curve as last time.
+
+Lambda zero point one. The biggest weight drops to seven point eight. The training error rises a little, to one point five three. But the test error falls to two point six eight.
+
+Lambda one. The biggest weight is four. The training error is higher, four point two six. But the test error is the lowest of all, one point one eight. At x equals two, the curve now says four point five, and at x equals five, it says nine. It is nearly a line again.
+
+Lambda ten. Now the price is too high. The weights are tiny, and the curve cannot bend at all. Both errors are bad. The training error is twenty five point one, and the test error is twelve point three five.
+
+So the best lambda is not the one with the best training score. It is the one with the best test score.
+
+So the recap in one sentence: add lambda times the identity to the matrix, so big weights cost more, and pick the lambda where the new error is lowest.
+
+In part six, you'll see a model that answers yes or no: points of two colors, and a line that rotates into place, squeezed through a curve called the sigmoid.

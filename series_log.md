@@ -33,18 +33,19 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 02 | 2026-12-07 | Learning rate: too small, just right, too big (12 lines of NumPy) | `lrates` (3 columns: line + loss + w, terminal results) | built (Kokoro af_heart voice) | `script/part-02-learning-rate.txt`, `code/part-02-learning-rate.py`, `code/check_part_02.py`, `build/part-02/part-02-learning-rate.mp4` |
 | 03 | 2026-12-08 | Linear regression with many features (10 lines of NumPy, w is a vector) | `weights` (table + weight bars + loss; teaser: overfit curve) | built (Kokoro af_heart voice) | `script/part-03-many-features.txt`, `code/part-03-many-features.py`, `code/check_part_03.py`, `build/part-03/part-03-many-features.mp4` |
 | 04 | 2026-12-09 | Train / test split and overfitting (10 lines of NumPy, polyfit degree 1 vs 5) | `split` (scatter + curve, seen/new error chips; teaser: ridge curve calming) | built (Kokoro af_heart voice) | `script/part-04-overfitting.txt`, `code/part-04-overfitting.py`, `code/check_part_04.py`, `build/part-04/part-04-overfitting.mp4` |
+| 05 | 2026-12-10 | Regularization (L2 / ridge, 12 lines of NumPy, np.vander + lambda * np.eye) | `ridge` (curve + lambda/max-w/seen/new chips + 4-row terminal; teaser: rotating line + sigmoid) | built (Kokoro af_heart voice) | `script/part-05-regularization.txt`, `code/part-05-regularization.py`, `code/check_part_05.py`, `build/part-05/part-05-regularization.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
 - 02 - learning rate on the same 4 points, 20 steps: lr 0.001 crawls (loss 20.9), 0.05 lands (0.0075), 0.2 overshoots (w 7, loss 224, 1,229 ... 2.41e16) - next: many features, w becomes a vector
 - 03 - X @ w, X.T @ err, 100 steps on 4 examples x 3 features (w 0 → 2, -1, 3; loss 21.5 → 6.6 → 0) - next: overfitting (a curve through every training point that misses a new point)
 - 04 - hold out 2 of 8 points, np.polyfit degree 1 vs 5 (line: seen 1.41, new 3.77; degree 5: seen 0, new 20.53 = overfitting) - next: regularization, a penalty on big weights calms the wild curve
+- 05 - ridge: M = F.T @ F + lam * eye(6), same 8 points, degree-5 features (lam 0: max w 983.7, new 20.53; 0.1: 2.68; 1: new 1.18 best; 10: underfit 12.35) - next: logistic regression + sigmoid (yes/no, rotating line)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
 |---|---|---|---|
 | **Arc 1 - how a model learns** ||||
-| 05 | Regularization (L2) | the wiggly curve calming as lambda grows | scatter + curve |
 | 06 | Logistic regression + sigmoid | 2D points, decision line rotating into place | 2D plane |
 | 07 | Cross-entropy loss | why a confident wrong guess costs so much | bars |
 | **Arc 2 - classic ML** ||||
@@ -73,5 +74,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).
