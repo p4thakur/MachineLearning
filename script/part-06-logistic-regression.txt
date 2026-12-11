@@ -1,0 +1,29 @@
+You think a model that answers yes or no needs a brand new idea? It does not. It is the same line as before, with one small curve squeezed onto the end.
+
+In this video, I will show you how, in one program of ten lines.
+
+Here is the task. Six points, each with two numbers. The first three are class zero, the answer is no. The last three are class one, the answer is yes. A plain line fails here, because a line gives any number at all, minus five, or forty. We need a number between zero and one: the chance of yes.
+
+Line one, import numpy as np. Line two, X equals np dot array, six rows of two numbers. Line three, y equals np dot array of zero, zero, zero, one, one, one. These are the answers.
+
+Line four, w and b equals np dot zeros of two, and zero point zero. Two weights, one for each column, and one bias, all starting at zero.
+
+Line five, the loop runs two hundred steps.
+
+Line six is the new idea. p equals one, divided by, one plus np dot exp of minus, X at w, plus b. X at w gives every point a score, and plus b shifts it. Then np dot exp, one plus, and one over, squeeze that score through the sigmoid. A big positive score becomes a number near one. A big negative score becomes a number near zero. And a score of exactly zero becomes exactly one half.
+
+Line seven, err equals p minus y. How far each chance is from the true answer.
+
+Line eight, w minus equals zero point five, times X dot T, at err, divided by six. X dot T at err adds up the error of each column, and dividing by six takes the average. The minus equals moves the weights against the error.
+
+Line nine does the same for the bias, with err dot mean. And line ten prints the weights, the bias, and the six chances.
+
+Now run it. Step one. All the weights are zero, so every score is zero, and every chance is one half. The error is plus zero point five for the three no points, and minus zero point five for the three yes points.
+
+For the first column, X dot T at err is minus four point five. Divided by six, minus zero point seven five. So the first weight rises to zero point three seven five. The second column gives minus three, and the second weight rises to zero point two five. The errors cancel out, so the bias stays at zero.
+
+Now jump to step two hundred. The weights are two point oh five, and minus zero point oh eight. The bias is minus five point seven eight. The second weight is almost zero, because the first column decides the answer. And the six chances are zero point oh two, zero point one five, zero point one three, then zero point eight nine, zero point nine nine, and zero point nine eight. Low for the no points, high for the yes points. The line where the chance is one half now stands between the two groups.
+
+So the recap in one sentence: score with X at w plus b, squeeze with the sigmoid, and nudge the weights with p minus y.
+
+In part seven, you'll see why that nudge works: a loss called cross entropy, where a confident wrong answer costs far more than an unsure one.
