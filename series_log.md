@@ -35,6 +35,7 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 04 | 2026-12-09 | Train / test split and overfitting (10 lines of NumPy, polyfit degree 1 vs 5) | `split` (scatter + curve, seen/new error chips; teaser: ridge curve calming) | built (Kokoro af_heart voice) | `script/part-04-overfitting.txt`, `code/part-04-overfitting.py`, `code/check_part_04.py`, `build/part-04/part-04-overfitting.mp4` |
 | 05 | 2026-12-10 | Regularization (L2 / ridge, 12 lines of NumPy, np.vander + lambda * np.eye) | `ridge` (curve + lambda/max-w/seen/new chips + 4-row terminal; teaser: rotating line + sigmoid) | built (Kokoro af_heart voice) | `script/part-05-regularization.txt`, `code/part-05-regularization.py`, `code/check_part_05.py`, `build/part-05/part-05-regularization.mp4` |
 | 06 | 2026-12-11 | Logistic regression + sigmoid (10 lines of NumPy, 200 steps on 6 points) | `logistic` (plane + probability shading + sigmoid + error bars + terminal; teaser: cross-entropy cost curve) | built (Kokoro af_heart voice) | `script/part-06-logistic-regression.txt`, `code/part-06-logistic-regression.py`, `code/check_part_06.py`, `build/part-06/part-06-logistic-regression.mp4` |
+| 07 | 2026-12-12 | Cross-entropy loss (12 lines of NumPy, same 6 points as part 06, -np.log of the true chance) | `xent` (cost curves + per-point cost bars + slope tangent; teaser: kNN circle voting) | built (Kokoro af_heart voice) | `script/part-07-cross-entropy.txt`, `code/part-07-cross-entropy.py`, `code/check_part_07.py`, `build/part-07/part-07-cross-entropy.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
@@ -43,12 +44,12 @@ History (what each part taught, what it promised next):
 - 04 - hold out 2 of 8 points, np.polyfit degree 1 vs 5 (line: seen 1.41, new 3.77; degree 5: seen 0, new 20.53 = overfitting) - next: regularization, a penalty on big weights calms the wild curve
 - 05 - ridge: M = F.T @ F + lam * eye(6), same 8 points, degree-5 features (lam 0: max w 983.7, new 20.53; 0.1: 2.68; 1: new 1.18 best; 10: underfit 12.35) - next: logistic regression + sigmoid (yes/no, rotating line)
 - 06 - logistic regression: p = 1/(1+exp(-(X@w+b))), err = p - y, 6 points, 200 steps (step 1: w .375, .25; final w 2.05, -0.08, b -5.78; chances .02 .15 .13 .89 .99 .98) - next: cross-entropy loss, a confident wrong answer costs far more
+- 07 - cross-entropy: loss = -(y log p + (1-y) log(1-p)).mean(), same 6 points (loss 0.69 -> 0.08; costs of a yes point at chance .9/.5/.01 = 0.11/0.69/4.61 vs squared error 0.98; slope wrt score = p - y) - next: k-Nearest Neighbors (circle growing around a new point, neighbors vote)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
 |---|---|---|---|
 | **Arc 1 - how a model learns** ||||
-| 07 | Cross-entropy loss | why a confident wrong guess costs so much | bars |
 | **Arc 2 - classic ML** ||||
 | 08 | k-Nearest Neighbors | a new point, circle growing, votes counted | 2D plane |
 | 09 | K-means clustering | centroids jumping, points recolouring each step | 2D plane |
@@ -71,9 +72,12 @@ History (what each part taught, what it promised next):
 | 24 | Self-attention, full (Q, K, V) | three matrices, one output row built | matrices |
 | 25 | A transformer block | attention -> add -> MLP, residual stream | block diagram |
 | 26 | Next-token prediction and temperature | the same prompt, sampled cold vs hot | bars + text |
+| 27 | Cosine similarity and nearest vectors | angles between word vectors, the closest one lit | 2D plane |
+| 28 | Cross-validation | folds rotating, one score per fold | table + bars |
+| 29 | PCA (principal components) | a cloud rotating onto its main axis | 2D plane |
 
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).

@@ -1,0 +1,21 @@
+You think a loss is just any number that gets smaller? It is not. The wrong loss lets a model be confidently wrong for free.
+
+In this video, I will show you cross entropy, the loss behind logistic regression, in one program of twelve lines.
+
+Here is the task. The same six points as last time, the same model, and the same two hundred steps. But now we measure how wrong the model is with one number, the loss. Say a yes point gets a chance of only zero point zero one. That is a confident, wrong answer. How much should it cost? The obvious way, the squared error, charges just zero point nine eight. It can never charge more than one. That is far too gentle.
+
+Line one, import numpy as np. Line two, X equals np dot array, six rows of two numbers. Line three, y equals np dot array of zero, zero, zero, one, one, one. Line four, w and b start at zero. Line five, the loop runs two hundred steps. Line six is the sigmoid from part six: it turns each score into a chance p.
+
+Line seven is the new idea. loss equals minus, y times np dot log of p, plus, one minus y, times np dot log of one minus p, then dot mean. Read it in two halves. For a yes point, y is one, and only the first half is left: minus np dot log of p. For a no point, y is zero, and only the second half is left: minus np dot log of one minus p. Either way, the loss is minus the log of the chance that the model gave to the true answer. And dot mean averages the six points.
+
+Line eight saves the very first loss, with an if. Line nine, err equals p minus y. Line ten, w minus equals zero point five, times X dot T, at err, divided by six. Line eleven does the same for the bias. And line twelve prints the first loss, the last loss, and three costs.
+
+Now run it. Step one. All the weights are zero, so every chance is one half, and every point costs minus np dot log of zero point five. That is zero point six nine. The average is zero point six nine too. That is the loss of a model that is only guessing.
+
+Now jump to step two hundred. The loss has fallen to zero point oh eight. Look at the three costs on the last line. A yes point given a chance of zero point nine costs only zero point one one. A chance of one half costs zero point six nine. And a chance of zero point zero one, confident and wrong, costs four point six one. Squared error charged zero point nine eight for that same mistake. Cross entropy charges almost five times more. The curve of minus np dot log of p shoots up toward infinity as the chance goes to zero.
+
+That is why the nudge from part six works. The slope of this loss, with respect to the score, is exactly p minus y. Nothing else. So err equals p minus y was the gradient of cross entropy all along.
+
+So the recap in one sentence: score with X at w plus b, squeeze with the sigmoid, charge minus the log of the true answer's chance, and nudge with p minus y.
+
+In part eight, you'll leave the training loop behind and meet k nearest neighbors: a new point, a circle growing around it, and its neighbors voting on the answer.
