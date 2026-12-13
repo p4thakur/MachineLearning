@@ -1,0 +1,23 @@
+You think a model has to be trained for hours? It does not. One of the oldest tricks in machine learning needs zero training steps, because it simply remembers.
+
+In this video, I will show you k nearest neighbors, in one program of ten lines.
+
+Here is the task. The same six points as before: three no points and three yes points. A new point arrives at three, three, and the model must say yes or no. There is no line to fit and no loss to lower. The idea is simple: look at the closest points, and let them vote.
+
+Line one, import numpy as np. Line two, X equals np dot array, six rows of two numbers. Line three, y equals np dot array of zero, zero, zero, one, one, one. Line four, q is the new point, np dot array of three, three. Line five, k equals three. That is how many neighbors get a vote.
+
+Line six measures the distance to every point. X minus q subtracts the new point from all six rows at once. Double star two squares each number. Dot sum with axis equals one adds the two numbers in each row. And np dot square root takes the root. That is the straight line distance: six numbers, one for each point.
+
+Line seven, near equals np dot arg sort of d, then the first k. Np dot arg sort does not return the distances. It returns the positions, from the closest point to the farthest. Keeping the first three gives the three closest points.
+
+Line eight, votes equals np dot bin count of y at near. Y at near picks the labels of those three points, and np dot bin count counts how many zeros and how many ones. Line nine, label equals votes dot arg max, the position of the biggest count. And line ten prints the distances, the neighbors, the votes, and the answer.
+
+Now run it. The distances are two point two four, two point two four, one, one point four one, two, and two point eight three. The closest point is at position two, at distance one. It is a no point. Next is position three, at one point four one, a yes. Then position four, at distance two, also a yes. A circle of radius two around the new point catches exactly those three.
+
+The votes are one no and two yes. So the label is one: yes.
+
+Notice what did not happen. Nothing was trained. No weights, no loss, no steps. The data itself is the model. The price is that every new question is measured against all n points, so it costs O of n. And k matters: with k equal to one, only the closest point votes, and the answer flips to no.
+
+So the recap in one sentence: measure the distance to every point, sort to find the k closest, count their votes, and take the biggest.
+
+In part nine, you'll see what happens when there are no labels at all: k means, where centers jump across the plane and every point switches to its closest one.
