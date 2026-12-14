@@ -1,0 +1,25 @@
+You think a computer needs labels to find groups in data? It does not. Give it a pile of points with no answers at all, and it can still discover the groups on its own.
+
+In this video, I will show you k means clustering, in one program of ten lines.
+
+Here is the task. Eight points on a plane, and no labels. Some sit low and to the left, some sit high and to the right. The model must split them into two groups. Last time, the labels told us who belonged where. Now we have to find out. The idea is a loop with two moves: every point joins its closest center, then every center moves to the middle of its points.
+
+Line one, import numpy as np. Line two, X equals np dot array, eight rows of two numbers. Line three, k equals two. That is how many groups we want. Line four, c equals np dot array of two rows. These are the starting centers, one up on the left, one down on the right. They are a bad guess on purpose.
+
+Line five, for step in range of four. We repeat the two moves four times.
+
+Line six, diff equals X with a colon and Nohn in square brackets, minus c. That Nohn adds a new axis, so the eight points and the two centers pair up. Every point minus every center, all at once. Line seven squares the differences, sum with axis equals two adds the two numbers, and np dot square root takes the root. That gives a table of distances: eight rows, two columns.
+
+Line eight, a equals d dot arg min with axis equals one. Arg min picks, for each row, the position of the smaller number. That is the closest center for each point.
+
+Line nine moves the centers. For each j, X at a equals j picks the points that chose center j, and dot mean with axis equals zero averages them. A list comprehension builds one new center per group, and np dot array stacks them. Line ten prints the groups and the centers.
+
+Now run step one. The first point, at one, one, is three point six one from the first center and four point two from the second. So it joins center zero. The assignments are zero, zero, one, zero, zero, one, zero, one. Not pretty. Center zero has five points, and its average is two point four two, three. Center one has three points, and its average is four point one three, three point four. Both centers jump toward the data.
+
+Step two gives a clean split. The first four points go to center zero, the last four go to center one. The centers land at one point five, one point seven, and four point six two, four point six. Steps three and four change nothing, because every point already has its closest center.
+
+The final print shows the groups: zero, zero, zero, zero, one, one, one, one.
+
+So the recap in one sentence: measure the distance to every center, take the arg min, move each center to the mean of its points, and repeat.
+
+In part ten, you'll see a different way to split data: a decision tree, where the plane is cut by one straight line at a time.
