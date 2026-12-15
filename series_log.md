@@ -38,6 +38,7 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 07 | 2026-12-12 | Cross-entropy loss (12 lines of NumPy, same 6 points as part 06, -np.log of the true chance) | `xent` (cost curves + per-point cost bars + slope tangent; teaser: kNN circle voting) | built (Kokoro af_heart voice) | `script/part-07-cross-entropy.txt`, `code/part-07-cross-entropy.py`, `code/check_part_07.py`, `build/part-07/part-07-cross-entropy.mp4` |
 | 08 | 2026-12-13 | k-Nearest Neighbors (10 lines of NumPy, np.argsort + np.bincount, k=3, query (3,3)) | `knn` (plane + distance lines + growing circle + vote chips; teaser: k-means centers jumping) | built (Kokoro af_heart voice) | `script/part-08-k-nearest-neighbors.txt`, `code/part-08-k-nearest-neighbors.py`, `code/check_part_08.py`, `build/part-08/part-08-k-nearest-neighbors.mp4` |
 | 09 | 2026-12-14 | k-means clustering (10 lines of NumPy, X[:, None] - c, argmin, mean; 8 points, k=2, 4 steps) | `kmeans` (plane + centers jumping + distance lines + chips + terminal; teaser: decision-tree cut) | built (Kokoro af_heart voice) | `script/part-09-k-means.txt`, `code/part-09-k-means.py`, `code/check_part_09.py`, `build/part-09/part-09-k-means.mp4` |
+| 10 | 2026-12-15 | Decision tree (13 lines of NumPy, Gini of both sides of every cut, np.bincount + np.unique + min; 8 points, best cut x <= 3) | `tree` (plane + cut line + masks + 13-cut score bars + terminal; teaser: naive Bayes word counts) | built (Kokoro af_heart voice) | `script/part-10-decision-tree.txt`, `code/part-10-decision-tree.py`, `code/check_part_10.py`, `build/part-10/part-10-decision-tree.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
@@ -49,13 +50,13 @@ History (what each part taught, what it promised next):
 - 07 - cross-entropy: loss = -(y log p + (1-y) log(1-p)).mean(), same 6 points (loss 0.69 -> 0.08; costs of a yes point at chance .9/.5/.01 = 0.11/0.69/4.61 vs squared error 0.98; slope wrt score = p - y) - next: k-Nearest Neighbors (circle growing around a new point, neighbors vote)
 - 08 - kNN: d = np.sqrt(((X-q)**2).sum(axis=1)), near = np.argsort(d)[:3], np.bincount(y[near]), same 6 points, query (3,3) (d 2.24 2.24 1 1.41 2 2.83; near [2 3 4]; votes [1 2] -> yes; k=1 -> no) - next: k-means clustering (no labels, centers jump, points switch to the closest center)
 - 09 - k-means: diff = X[:, None] - c, d = sqrt((diff**2).sum(axis=2)), a = d.argmin(axis=1), c = mean of X[a == j]; 8 points, 2 start centers (step 1: a 0 0 1 0 0 1 0 1, centers (2.42,3) (4.13,3.4); step 2: a 0 0 0 0 1 1 1 1, centers (1.5,1.7) (4.62,4.6); steps 3-4 unchanged) - next: decision tree (plane cut one straight line at a time)
+- 10 - decision tree stump: gini(y) = 1 - sum(share**2), loop every cut m = X[:, f] <= t, score (m.sum()*gini(y[m]) + (~m).sum()*gini(y[~m]))/len(y); 8 points, labels 0 1 0 0 0 1 1 1 (root 0.5; cut x<=3: left 5 pts gini 0.32, right 3 pts gini 0, score 0.2; x<=4 0.33; x<=2.5 0.375; 13 cuts; print [0.2 0. 3.]) - next: naive Bayes (spam filter, word counts become probabilities)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
 |---|---|---|---|
 | **Arc 1 - how a model learns** ||||
 | **Arc 2 - classic ML** ||||
-| 10 | Decision tree (Gini split) | the plane being cut, tree growing beside it | plane + tree |
 | 11 | Naive Bayes (spam filter) | word counts turning into probabilities | table |
 | **Arc 3 - neural networks** ||||
 | 12 | One neuron (perceptron) | weights nudging after each wrong answer | 2D plane |
@@ -81,5 +82,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).

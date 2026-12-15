@@ -1,0 +1,29 @@
+You think a decision tree is a complicated machine? It is not. It is one question, asked over and over: which straight cut makes the groups cleaner?
+
+In this video, I will show you how a tree finds its first cut, in one program of thirteen lines.
+
+Here is the task. Eight points on a plane, four of class zero and four of class one. This time the labels are known, and we want a rule that separates them. One of the ones is mixed in with the zeros, so no perfect cut exists. The idea: try every possible cut, score each one by how mixed its two sides are, and keep the best. The score for mixed is called Jee nee.
+
+Line one, import numpy as np. Line two, X equals np dot array, eight rows of two numbers. Line three, y equals np dot array, the labels, zero or one.
+
+Line four defines a function, gini of y. Line five, np dot bin count counts how many zeros and how many ones, and dividing by len of y turns the counts into shares. Line six, one minus the sum of the shares squared. A pure group scores zero. Our whole set, half and half, scores zero point five.
+
+Line seven, best equals a tuple, one, zero, zero. A score, a feature and a threshold. Start with a score worse than any real one.
+
+Line eight, for f in range of two, loops over the two features. Line nine, np dot unique gives the sorted values of that column, and every value is a possible cut.
+
+Line ten, m equals X with a colon, comma, f in brackets, less than or equal to t. That is a mask. True means left of the cut, false means right.
+
+Line eleven scores the cut. The count of m dot sum is the size of the left side. Tilde m flips true and false, so tilde m dot sum is the size of the right side. Each side's gini is weighted by its size, then divided by len of y.
+
+Line twelve, min keeps the smaller tuple, so the best score wins. Line thirteen prints it, rounded.
+
+Now run it. Take the cut x less than or equal to three. Five points fall left: four zeros and one stray one. Its gini is zero point three two. Three points fall right, all ones, so its gini is zero. Weighted, that is five times zero point three two, over eight. Zero point two.
+
+Compare the cut at four. Six points fall left, and the score is zero point three three. The cut at two point five scores zero point three seven five. Worse. Out of thirteen possible cuts, three wins.
+
+The final print shows zero point two, zero, three. The score, the feature, the threshold.
+
+So the recap in one sentence: score every cut by its weighted gini, keep the smallest, and that cut is the question at the top of the tree.
+
+In part eleven, you'll see a spam filter that never cuts anything. It just counts words, and turns the counts into probabilities.
