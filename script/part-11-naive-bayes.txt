@@ -1,0 +1,29 @@
+You think a spam filter has to understand English? It does not. It counts words, and does a little arithmetic.
+
+In this video, I will show you naive Bayes, a spam filter, in one program of ten lines.
+
+Here is the task. Six emails, and a dictionary of just four words: free, win, meeting, lunch. Each email is a row of four numbers: one if the word appears, zero if it does not. Three emails are spam, and three are normal mail, which people call ham. A new email arrives, with the words free and lunch. Is it spam? The idea: count how often each word shows up in spam, and in ham, turn the counts into probabilities, and multiply.
+
+Line one, import numpy as np. Line two, X equals np dot array, six rows of four numbers, one row per email. Line three, y equals np dot array, one means spam, zero means ham.
+
+Line four, spam and ham equal X, filtered two ways. Y double equals one is a true false mask, and it picks out the spam rows. Y double equals zero picks out the ham rows. Three rows each.
+
+Line five, p s equals spam dot sum with axis equals zero, plus one. Axis zero adds down each column, so it counts every word. Plus one gives every word a small chance, even a word never seen in spam. Then divide by spam dot sum, plus four, and the counts become probabilities. Line six does the same for ham.
+
+Line seven, new equals zero, three. The positions of free and lunch.
+
+Line eight, s equals np dot log of zero point five, plus np dot log of p s at new, dot sum. Zero point five is the prior, because half our mail is spam. Why logs? Multiplying many small chances shrinks toward zero, but adding their logs stays safe. Line nine is the same for ham.
+
+Line ten prints one over one plus np dot exp of h minus s. That turns the two log scores into the chance of spam, rounded.
+
+Now run it. In spam, free appears three times, win two, meeting none, lunch once. Add one to each: four, three, one, two. Divide by ten, and the spam chances are zero point four, zero point three, zero point one, zero point two.
+
+In ham, free appears none, win once, meeting three times, lunch twice. Add one: one, two, four, three. Divide by ten: zero point one, zero point two, zero point four, zero point three.
+
+Now the new email, free and lunch. As spam: zero point five times zero point four times zero point two, that is zero point zero four. As ham: zero point five times zero point one times zero point three, that is zero point zero one five. In logs, s is minus three point two two, and h is minus four point two. The gap, h minus s, is minus zero point nine eight.
+
+The final print shows zero point seven three. About three in four that the email is spam.
+
+So the recap in one sentence: count the words in each class, add one, divide to get probabilities, add up the logs, and compare the two scores.
+
+In part twelve, you'll see one single neuron, a line that nudges its weights every time it gives a wrong answer.
