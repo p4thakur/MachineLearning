@@ -40,6 +40,7 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 09 | 2026-12-14 | k-means clustering (10 lines of NumPy, X[:, None] - c, argmin, mean; 8 points, k=2, 4 steps) | `kmeans` (plane + centers jumping + distance lines + chips + terminal; teaser: decision-tree cut) | built (Kokoro af_heart voice) | `script/part-09-k-means.txt`, `code/part-09-k-means.py`, `code/check_part_09.py`, `build/part-09/part-09-k-means.mp4` |
 | 10 | 2026-12-15 | Decision tree (13 lines of NumPy, Gini of both sides of every cut, np.bincount + np.unique + min; 8 points, best cut x <= 3) | `tree` (plane + cut line + masks + 13-cut score bars + terminal; teaser: naive Bayes word counts) | built (Kokoro af_heart voice) | `script/part-10-decision-tree.txt`, `code/part-10-decision-tree.py`, `code/check_part_10.py`, `build/part-10/part-10-decision-tree.mp4` |
 | 11 | 2026-12-16 | Naive Bayes spam filter (10 lines of NumPy, spam.sum(axis=0)+1, log scores; 6 emails x 4 words, new email 'free lunch') | `bayes` (word table + count/+1/probability rows + log-score chips + terminal; teaser: perceptron line nudging) | built (Kokoro af_heart voice) | `script/part-11-naive-bayes.txt`, `code/part-11-naive-bayes.py`, `code/check_part_11.py`, `build/part-11/part-11-naive-bayes.mp4` |
+| 12 | 2026-12-17 | One neuron / perceptron (10 lines of NumPy, t * (x @ w + b) <= 0 then w += t*x, b += t; 6 points, 2 epochs, 4 mistakes) | `perceptron` (plane + line + w arrow + score/verdict chips + terminal; teaser: ReLU and sigmoid curves) | built (Kokoro af_heart voice) | `script/part-12-perceptron.txt`, `code/part-12-perceptron.py`, `code/check_part_12.py`, `build/part-12/part-12-perceptron.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
@@ -53,6 +54,7 @@ History (what each part taught, what it promised next):
 - 09 - k-means: diff = X[:, None] - c, d = sqrt((diff**2).sum(axis=2)), a = d.argmin(axis=1), c = mean of X[a == j]; 8 points, 2 start centers (step 1: a 0 0 1 0 0 1 0 1, centers (2.42,3) (4.13,3.4); step 2: a 0 0 0 0 1 1 1 1, centers (1.5,1.7) (4.62,4.6); steps 3-4 unchanged) - next: decision tree (plane cut one straight line at a time)
 - 10 - decision tree stump: gini(y) = 1 - sum(share**2), loop every cut m = X[:, f] <= t, score (m.sum()*gini(y[m]) + (~m).sum()*gini(y[~m]))/len(y); 8 points, labels 0 1 0 0 0 1 1 1 (root 0.5; cut x<=3: left 5 pts gini 0.32, right 3 pts gini 0, score 0.2; x<=4 0.33; x<=2.5 0.375; 13 cuts; print [0.2 0. 3.]) - next: naive Bayes (spam filter, word counts become probabilities)
 - 11 - naive Bayes: ps = (spam.sum(axis=0)+1)/(spam.sum()+4), 6 emails x words free/win/meeting/lunch, 3 spam 3 ham (spam counts 3 2 0 1 -> ps .4 .3 .1 .2; ham counts 0 1 3 2 -> ph .1 .2 .4 .3); new email free+lunch: s = -3.22, h = -4.2, gap -0.98, print 0.73 - next: one neuron / perceptron (a line that nudges its weights after every wrong answer)
+- 12 - perceptron: if t * (x @ w + b) <= 0: w = w + t*x, b = b + t; 6 points (1,1) (5,5) (1,2) (4,5) (1,3) (6,5), y -1 1 -1 1 -1 1; epoch 1 mistakes at points 1,2,3,5 (scores 0, -11, 12, 8; w -> (-1,-1), (4,4), (3,2), (2,-1); b -> -1, 0, -1, -2), epoch 2 none; print [ 2. -1.] -2 [-1. 1. -1. 1. -1. 1.] - next: activation functions (ReLU and sigmoid bend a neuron's score)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
@@ -60,7 +62,6 @@ History (what each part taught, what it promised next):
 | **Arc 1 - how a model learns** ||||
 | **Arc 2 - classic ML** ||||
 | **Arc 3 - neural networks** ||||
-| 12 | One neuron (perceptron) | weights nudging after each wrong answer | 2D plane |
 | 13 | Activation functions (ReLU, sigmoid) | the same input bent by each function | graph |
 | 14 | Forward pass of a tiny network (XOR) | numbers flowing node to node | network |
 | 15 | Backpropagation by hand | gradients flowing back, chain rule per edge | network |
@@ -83,5 +84,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 12 used a new stage `perceptron`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).

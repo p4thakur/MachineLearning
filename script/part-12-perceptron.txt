@@ -1,0 +1,35 @@
+You think a neuron is brain magic? It is not. It is a line, and a rule for nudging that line whenever it is wrong.
+
+In this video, I will show you the perceptron, one single neuron, in one program of ten lines.
+
+Here is the task. Six points, each with two numbers. Three sit on the left, and their answer is minus one. Three sit on the right, and their answer is plus one. Find a line that splits them. The line is made of two weights, w, and a bias, b. The score of a point is x times w, plus b. A positive score says plus one. A negative score says minus one. We start with everything at zero, and fix the line one mistake at a time.
+
+Line one, import numpy as np. Line two, X equals np dot array, six points, two numbers each. Line three, y equals np dot array, the right answers, minus one or plus one.
+
+Line four, w, b equals np dot zeros of two, comma zero. Np dot zeros makes two weights, both zero, and the bias starts at zero too. The line knows nothing yet.
+
+Line five, for epoch in range of two. One epoch is one full pass over the data, and we make two passes.
+
+Line six, for x, t in zip of X, y. Zip is plain Python. It hands us one point at a time, with its answer t.
+
+Line seven, if t times, x at w plus b, is less than or equal to zero. The at sign is the dot product, so this is the score. Times t, a positive number means the point is on the right side. Zero or less means a mistake.
+
+Line eight, w equals w plus t times x. On a mistake, move the weights toward a plus one point, and away from a minus one point. Line nine, b equals b plus t, the same nudge for the bias.
+
+Line ten prints w, b, and np dot sign of X at w plus b, the verdict for all six points.
+
+Now run it. First point, one one, answer minus one. The score is zero, and zero counts as a mistake. So w becomes minus one times one one, that is minus one, minus one, and b becomes minus one.
+
+Second point, five five, answer plus one. The score is minus eleven. Wrong again. Add the point: w becomes four, four, and b becomes zero.
+
+Third point, one two, answer minus one. The score is twelve, but it should be negative. Subtract the point: w becomes three, two, and b becomes minus one.
+
+Fourth point, four five. The score is twenty one, which is right, so nothing changes.
+
+Fifth point, one three. The score is eight, wrong again. Subtract: w becomes two, minus one, and b becomes minus two. Sixth point, six five. The score is five, right. That is four mistakes in the first pass, and in the second pass, no mistakes at all.
+
+The final print shows w equals two, minus one, b equals minus two, and the signs minus one, one, minus one, one, minus one, one. Every point is on the right side.
+
+So the recap in one sentence: compute the score, compare its sign with the answer, and after every mistake, nudge w and b toward the right answer.
+
+In part thirteen, you'll see activation functions, the bend that R E L U and sigmoid put in a neuron's score before it speaks.
