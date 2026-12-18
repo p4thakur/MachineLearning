@@ -1,0 +1,23 @@
+You think a neural network is a pile of complicated math? It is not. Its secret ingredient is one tiny bend.
+
+In this video, I will show you activation functions, R E L U and sigmoid, in one program of ten lines.
+
+Here is the task. A neuron gives a score, and the score can be any number. In part twelve, our perceptron gave these six scores: minus one, three, minus two, one, minus three, and five. We want to bend each score before the neuron speaks. And there is a reason. Stack straight lines on top of straight lines, and you still get one straight line. Only a bend lets a network learn more.
+
+Line one, import numpy as np. Line two, z equals np dot array, the six scores.
+
+Line three, def relu of s. Line four, return np dot maximum of zero, comma s. Np dot maximum compares every score with zero, and keeps the bigger one. A negative score becomes zero. A positive score passes through unchanged.
+
+Line five, def sigmoid of s. Line six, return one divided by, one plus np dot exp of minus s. Np dot exp is the exponential function. Big positive scores land near one, big negative scores land near zero, and a score of zero lands at exactly one half.
+
+Line seven, flat equals three times, two times z. That is two straight lines stacked: scale by two, then scale by three. Line eight, bent equals three times relu of two times z. The same stack, but with a bend in the middle.
+
+Line nine prints relu of z, and sigmoid of z rounded to two places. Line ten prints flat, and bent.
+
+Now run it. The score minus one: R E L U makes it zero, and sigmoid makes it zero point two seven. The score three: R E L U keeps three, and sigmoid gives zero point nine five. The score minus two: zero, and zero point one two. The score one: one, and zero point seven three. The score minus three: zero, and zero point zero five. The score five: five, and zero point nine nine.
+
+Now the stack. Flat is minus six, eighteen, minus twelve, six, minus eighteen, thirty. That is six times z, still one straight line, just steeper. Bent is zero, eighteen, zero, six, zero, thirty. Every negative score was cut to zero, so this is no longer a straight line.
+
+So the recap in one sentence: R E L U cuts the negatives, sigmoid squeezes everything between zero and one, and either one puts a bend into a neuron's score.
+
+In part fourteen, you'll see a forward pass, a tiny network of neurons handing numbers to each other, until it solves X O R.
