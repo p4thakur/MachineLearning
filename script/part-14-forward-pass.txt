@@ -1,0 +1,21 @@
+You think a neural network thinks? It does not. It hands numbers from layer to layer, and that is all.
+
+In this video, I will show you a forward pass, in one program of ten lines.
+
+Here is the task. X O R. Two switches, and the answer is one only when exactly one switch is on. Zero and zero gives zero. Zero and one gives one. One and zero gives one. And one and one gives zero. No single straight line can separate those answers. But a tiny network, with two hidden neurons and one output, can.
+
+Line one, import numpy as np. Line two, X equals np dot array, the four switch pairs, one row each.
+
+Line three, W one equals np dot array, one, one, one, one. These are the weights from the two inputs to the two hidden neurons. Line four, b one equals np dot array, zero and minus one. That is a bias for each hidden neuron. Line five, W two equals np dot array, one and minus two. These are the weights from the two hidden neurons to the output.
+
+Line six, s equals X at W one, plus b one. The at sign multiplies the whole table of inputs by the weights in one go, and plus b one adds the bias to every row. Line seven, h equals np dot maximum of zero, comma s. That is the bend from part thirteen: R E L U keeps what is positive and cuts the rest. Now h holds the hidden values. Line eight, y equals h at W two. The same multiply, now from the hidden neurons to the output. Line nine prints h. Line ten prints y.
+
+Now run it, one row at a time. Take the switches one and one. The first hidden neuron: one times one, plus one times one, is two, plus zero is two. The second hidden neuron: two again, minus one, is one. So s is two and one. Both are positive, so R E L U keeps them, and h is two and one. Then line eight: two times one, plus one times minus two, is zero. One and one gives zero. Correct.
+
+Now zero and zero. S is zero and minus one, and R E L U cuts the minus one to zero. So h is zero and zero, and y is zero. Without that bend, the answer would be two, and wrong. Zero and one gives h equal to one and zero, so y is one. One and zero gives the same h, so y is one again.
+
+All four answers: zero, one, one, zero. That is X O R, solved.
+
+So the recap in one sentence: a forward pass multiplies by weights, adds a bias, bends with R E L U, and then does it all again, layer after layer.
+
+In part fifteen, you'll see backpropagation, the error flowing backwards through this same network, one edge at a time, telling every weight how to change.

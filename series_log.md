@@ -42,6 +42,7 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 11 | 2026-12-16 | Naive Bayes spam filter (10 lines of NumPy, spam.sum(axis=0)+1, log scores; 6 emails x 4 words, new email 'free lunch') | `bayes` (word table + count/+1/probability rows + log-score chips + terminal; teaser: perceptron line nudging) | built (Kokoro af_heart voice) | `script/part-11-naive-bayes.txt`, `code/part-11-naive-bayes.py`, `code/check_part_11.py`, `build/part-11/part-11-naive-bayes.mp4` |
 | 12 | 2026-12-17 | One neuron / perceptron (10 lines of NumPy, t * (x @ w + b) <= 0 then w += t*x, b += t; 6 points, 2 epochs, 4 mistakes) | `perceptron` (plane + line + w arrow + score/verdict chips + terminal; teaser: ReLU and sigmoid curves) | built (Kokoro af_heart voice) | `script/part-12-perceptron.txt`, `code/part-12-perceptron.py`, `code/check_part_12.py`, `build/part-12/part-12-perceptron.mp4` |
 | 13 | 2026-12-18 | Activation functions (10 lines of NumPy, np.maximum ReLU + 1/(1+np.exp(-s)) sigmoid on the 6 perceptron scores; flat 3*(2*z) vs bent 3*relu(2*z)) | `activation` (ReLU/sigmoid panels + flat vs bent scatter + terminal; teaser: tiny network forward pass) | built (Kokoro af_heart voice) | `script/part-13-activation-functions.txt`, `code/part-13-activation-functions.py`, `code/check_part_13.py`, `build/part-13/part-13-activation-functions.mp4` |
+| 14 | 2026-12-19 | Forward pass of a tiny network (10 lines of NumPy, X @ W1 + b1, np.maximum, h @ W2; 2-2-1 network solves XOR) | `network` (XOR table + 2-2-1 network with weights and values per example + terminal; teaser: error flowing backwards) | built (Kokoro af_heart voice) | `script/part-14-forward-pass.txt`, `code/part-14-forward-pass.py`, `code/check_part_14.py`, `build/part-14/part-14-forward-pass.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
@@ -57,6 +58,7 @@ History (what each part taught, what it promised next):
 - 11 - naive Bayes: ps = (spam.sum(axis=0)+1)/(spam.sum()+4), 6 emails x words free/win/meeting/lunch, 3 spam 3 ham (spam counts 3 2 0 1 -> ps .4 .3 .1 .2; ham counts 0 1 3 2 -> ph .1 .2 .4 .3); new email free+lunch: s = -3.22, h = -4.2, gap -0.98, print 0.73 - next: one neuron / perceptron (a line that nudges its weights after every wrong answer)
 - 12 - perceptron: if t * (x @ w + b) <= 0: w = w + t*x, b = b + t; 6 points (1,1) (5,5) (1,2) (4,5) (1,3) (6,5), y -1 1 -1 1 -1 1; epoch 1 mistakes at points 1,2,3,5 (scores 0, -11, 12, 8; w -> (-1,-1), (4,4), (3,2), (2,-1); b -> -1, 0, -1, -2), epoch 2 none; print [ 2. -1.] -2 [-1. 1. -1. 1. -1. 1.] - next: activation functions (ReLU and sigmoid bend a neuron's score)
 - 13 - activation functions on the 6 perceptron scores z = -1 3 -2 1 -3 5: relu = np.maximum(0,s) -> 0 3 0 1 0 5; sigmoid .27 .95 .12 .73 .05 .99 (sigmoid(0)=0.5); flat = 3*(2*z) = 6z straight line, bent = 3*relu(2*z) = 0 18 0 6 0 30 - next: forward pass of a tiny network (numbers flowing node to node, solves XOR)
+- 14 - forward pass: s = X @ W1 + b1, h = np.maximum(0, s), y = h @ W2; W1 all ones, b1 = (0,-1), W2 = (1,-2); inputs 00 01 10 11 -> s (0,-1) (1,0) (1,0) (2,1), h (0,0) (1,0) (1,0) (2,1), y 0 1 1 0 = XOR; without relu y(0,0) would be 2 - next: backpropagation (error flowing backwards, one edge at a time, telling each weight how to change)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
@@ -64,7 +66,6 @@ History (what each part taught, what it promised next):
 | **Arc 1 - how a model learns** ||||
 | **Arc 2 - classic ML** ||||
 | **Arc 3 - neural networks** ||||
-| 14 | Forward pass of a tiny network (XOR) | numbers flowing node to node | network |
 | 15 | Backpropagation by hand | gradients flowing back, chain rule per edge | network |
 | 16 | Training on XOR | the boundary bending until it splits XOR | plane + network |
 | 17 | Softmax + multi-class | scores turning into probabilities | bars |
@@ -85,5 +86,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 12 used a new stage `perceptron`. Part 13 used a new stage `activation`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 12 used a new stage `perceptron`. Part 13 used a new stage `activation`. Part 14 used a new stage `network`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).
