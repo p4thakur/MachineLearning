@@ -1,0 +1,27 @@
+You think a network learns by magic? It does not. It learns by blaming. The error goes backwards, and every weight gets its share of the blame.
+
+In this video, I will show you backpropagation, in one program of sixteen lines.
+
+Here is the task. The same little network as last time, but now the output weights are wrong. We feed it one example: the switches zero and one. The right answer is one. For every single weight, which way should it move, and by how much? Backpropagation gives that answer exactly.
+
+Line one, import numpy as np. Line two, x equals np dot array, zero and one. Line three, W one equals np dot array, all ones. Line four, b one equals np dot array, zero and minus one. Line five, W two equals np dot array, three and minus two. The three is much too big.
+
+Line six, s equals x at W one, plus b one. Line seven, h equals np dot maximum of zero, comma s. Line eight, y equals h at W two. That is the forward pass from part fourteen, unchanged.
+
+Line nine, d y equals y minus one. This is the error at the output, and this is where the blame starts.
+
+Line ten, d h equals d y times W two. The blame flows back along each output edge. A heavier weight takes more of it. Line eleven, d s equals d h times, in brackets, s greater than zero. This is the R E L U gate. If a neuron was cut off on the way forward, no blame passes through it on the way back.
+
+Line twelve, W one minus equals zero point zero five times np dot outer of x and d s. Np dot outer multiplies every input by every blame, one weight at a time, and minus equals takes a small step against it. Line thirteen does the same for b one. Line fourteen does it for W two. Line fifteen prints y. Line sixteen prints the new answer, after the step.
+
+Now run it. S is one and zero, so h is one and zero. Then y is one times three, plus zero times minus two, which is three. The right answer is one, so d y is two.
+
+Now backwards. D h is two times three, which is six, and two times minus two, which is minus four. Now the gate. S greater than zero gives true and false. The second neuron was cut off, so its blame is stopped. D s is six and zero.
+
+Now the steps. The weight from the second switch to the first neuron gets six times zero point zero five, which is zero point three, so it goes from one down to zero point seven. The bias of the first neuron goes from zero to minus zero point three. And W two goes from three to two point nine.
+
+Run the forward pass again. Y is now one point one six. Before, y was three. Much closer to the right answer, one.
+
+So the recap in one sentence: backpropagation takes the error at the output, passes it back through each weight, stops it at every closed gate, and turns it into a small step for every weight.
+
+In part sixteen, you'll see training: this same step, repeated on all four X O R rows, until the network learns X O R by itself.
