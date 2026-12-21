@@ -1,0 +1,27 @@
+You think a neural network needs to be told the answer? It does not. It starts wrong, and it fixes itself. Run the same step again and again, and it learns.
+
+In this video, I will show you a network learning X O R, in one program of sixteen lines.
+
+Here is the task. The same little network from the last two parts. The inputs are the four X O R rows. The right answers are zero, one, one, zero. No single straight line can split these, but this network can bend. The weights start wrong. Training will fix them.
+
+Line one, import numpy as np. Line two, x equals np dot array, the four rows. Line three, t equals np dot array, zero, one, one, zero. T is for target. Line four, W one equals np dot ones, two by two. Line five, b one equals zero and minus one. Line six, W two equals three and minus two. Same start as part fifteen.
+
+Line seven is the new part: for underscore in range of one hundred. Everything indented below it runs a hundred times. That is all training is.
+
+Line eight, s equals x at W one, plus b one. Line nine, h equals np dot maximum of zero, comma s. Line ten, y equals h at W two. The forward pass, now on all four rows at once.
+
+Line eleven, d y equals y minus t. One error for every row. Line twelve, d s equals np dot outer of d y and W two, times, in brackets, s greater than zero. That is blame through the gate, for every row.
+
+Line thirteen, W one minus equals zero point zero two times x dot T, at d s. The at sign adds up the blame of all four rows. Line fourteen, b one minus equals zero point zero two times d s dot sum, with axis equals zero. That adds the rows too. Line fifteen, W two minus equals zero point zero two times h dot T, at d y. Line sixteen prints y, rounded to two places.
+
+Now run it. The first pass. Y is zero, three, three, four. The answers should be zero, one, one, zero. So d y is zero, two, two, four. The loss is the average of the squares, which is six.
+
+The gates. Row one has both neurons closed. Rows two and three open only the first one. Row four opens both. So d s is zero, six, six, and twelve for the first neuron, and only row four, minus eight, for the second.
+
+Add up the blame, take the small step. W one becomes zero point six four and one point one six. W two becomes two point seven six and minus two point oh eight. The loss falls from six to zero point nine four, in one step.
+
+Now let it run. At step ten, the loss is zero point oh four. At step fifty, it is below zero point zero one. After one hundred steps, y is zero, one, one, zero. The network has learned X O R, and nobody told it how.
+
+So the recap in one sentence: training is just a loop of forward pass, error, blame, and a small step, a hundred times.
+
+In part seventeen, you'll see softmax: what a network does when the answer is not yes or no, but one of three classes, and its scores must turn into probabilities.
