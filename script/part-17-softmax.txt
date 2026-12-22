@@ -1,0 +1,21 @@
+You think a network just says "cat"? It does not. It says three plain numbers, and those numbers are not even chances.
+
+In this video, I will show you how scores become probabilities, in one program of ten lines.
+
+Here is the task. A network looks at a picture and gives one score for each class: cat, dog, and bird. The scores are two, one, and zero. They are not probabilities. They do not add to one, they add to three, and scores can even be negative. We need a way to turn them into chances that add to exactly one. That way is called softmax.
+
+Line one, import numpy as np. Line two, names is a list: cat, dog, bird. Line three, z equals np dot array, two, one, zero. The three scores.
+
+Line four, e equals np dot exp of z. Exp raises the number e, about two point seven two, to each score. That makes every score positive, and it makes the biggest score count the most. Line five, p equals e divided by e dot sum. Dividing by the total makes the numbers add up to one. That is softmax, two lines.
+
+Line six prints p, rounded to two places, and p dot sum. Line seven prints names at p dot argmax. Argmax is the position of the biggest chance, and that picks the name.
+
+Lines eight, nine, and ten are a trick. With big scores, one thousand and two, one thousand and one, and one thousand, np dot exp gives infinity, and infinity divided by infinity is not a number. So line nine subtracts the biggest score first. The scores become zero, minus one, minus two, and the answer does not change.
+
+Now run it. Exp of two is seven point three nine. Exp of one is two point seven two. Exp of zero is one. The total is eleven point one one.
+
+Divide each by the total. Cat is zero point six seven. Dog is zero point two four. Bird is zero point oh nine. They add to one, and the program prints cat. Even the bird, with a score of zero, still gets nine percent. The big scores give the very same three chances.
+
+So the recap in one sentence: softmax is exp, then divide by the sum, and it turns any scores into chances that add to one.
+
+In part eighteen, you'll see mini-batches: instead of using every row for every step, train on a small handful at a time, and watch the loss fall faster.
