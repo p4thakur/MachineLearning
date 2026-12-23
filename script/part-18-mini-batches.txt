@@ -1,0 +1,21 @@
+You think training has to look at every row before it takes one step? It does not. A small handful is enough.
+
+In this video, I will show you mini-batches, in one program of fourteen lines.
+
+Here is the task. Eight points, on the line y equals two x plus one. We want to find w and b. Until now, every step used all eight rows. With a million rows, one step would take forever. So what if each step looks at only two rows? That is a mini-batch, and the method is called S G D.
+
+Line one, import numpy as np. Line two, X is np dot a range of eight, divided by four. That is eight numbers, zero, zero point two five, up to one point seven five. Line three, y equals two X plus one.
+
+Line four loops over bs, the batch size, first eight, then two. Eight means every row at once. Two means a mini-batch. Line five makes a random number generator, R N G, and line six starts w and b at zero.
+
+Line seven repeats five epochs. An epoch is one full pass over all the data. Line eight, order equals R N G dot permutation of eight, shuffles the row numbers. Line nine steps through the rows, bs at a time.
+
+Line ten, k equals order from i to i plus bs. That picks the rows of this batch. Line eleven, E R R equals w times X of k, plus b, minus y of k. Lines twelve and thirteen move w and b by zero point one times the average over the batch, dot mean. Line fourteen prints the batch size and the loss.
+
+Now run it with bs equals two. The shuffle starts with rows two and four. Their errors, E R R, are minus two and minus three. The average of E R R times X is minus two, so w moves to zero point two. The average E R R is minus two point five, so b moves to zero point two five. One step, and we only touched two rows.
+
+One pass has four such steps, so five epochs take twenty steps. Full batch takes only five steps. The printout: batch size eight, loss one point one. Batch size two, loss zero point oh four. The loss started at eight point eight eight.
+
+So the recap in one sentence: shuffle, take a few rows, step on their average, and many cheap steps beat a few big ones.
+
+In part nineteen, you'll see momentum and Adam: a ball rolling down a ravine, and why plain steps zigzag while it glides.
