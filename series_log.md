@@ -47,6 +47,7 @@ Statuses: `script ready - waiting for audio` -> `built` -> `posted`.
 | 16 | 2026-12-21 | Training on XOR (16 lines of NumPy, for _ in range(100): forward, d y = y - t, d s, X.T @ d s; 4 XOR rows, lr 0.02, loss 6 -> 0.94 -> 0.04 -> <0.01 -> ~0) | `train` (row chips + 2-2-1 net + gate table + loss curve + terminal; teaser: softmax bars) | built (Kokoro af_heart voice) | `script/part-16-training-xor.txt`, `code/part-16-training-xor.py`, `code/check_part_16.py`, `build/part-16/part-16-training-xor.mp4` |
 | 17 | 2026-12-22 | Softmax (10 lines of NumPy, np.exp(z) then e / e.sum(); scores 2, 1, 0 for cat/dog/bird, plus the subtract-the-max trick) | `softmax` (three bar columns score -> exp -> probability + big-score chips + terminal; teaser: mini-batch dots lighting in groups) | built (Kokoro af_heart voice) | `script/part-17-softmax.txt`, `code/part-17-softmax.py`, `code/check_part_17.py`, `build/part-17/part-17-softmax.mp4` |
 | 18 | 2026-12-23 | Mini-batches and SGD (14 lines of NumPy, R N G permutation + k = order[i:i+bs]; 8 points y=2x+1, bs 8 vs bs 2, 5 epochs) | `minibatch` (row dots + line fit + loss-by-epoch curves + terminal; teaser: ball in a ravine, zigzag vs glide) | built (Kokoro af_heart voice) | `script/part-18-mini-batches.txt`, `code/part-18-mini-batches.py`, `code/check_part_18.py`, `build/part-18/part-18-mini-batches.mp4` |
+| 19 | 2026-12-24 | Momentum and Adam (16 lines of NumPy, v = 0.7*v + d and v / sqrt(s); ravine 0.5*(x^2 + 20*y^2), start (10,1), 20 steps, plain vs momentum vs Adam) | `ravine` (contour ravine + three optimizer paths + chips + terminal; teaser: words moving closer) | built (Kokoro af_heart voice) | `script/part-19-momentum-adam.txt`, `code/part-19-momentum-adam.py`, `code/check_part_19.py`, `build/part-19/part-19-momentum-adam.mp4` |
 
 History (what each part taught, what it promised next):
 - 01 - gradient descent on y = w·x + b (loss 41 → 0, w = 2, b = 1) - next: learning rate too big makes the loss explode (lr 0.2: 41 → 224 → 1,229 → ...)
@@ -67,6 +68,7 @@ History (what each part taught, what it promised next):
 - 16 - training XOR: same start as part 15 (W1 ones, b1 (0,-1), W2 (3,-2)), 4 rows, loop 100 x (s, h, y, dy = y-t, ds = outer(dy,W2)*(s>0), W1 -= .02*X.T@ds, b1 -= .02*ds.sum(0), W2 -= .02*h.T@dy); first pass y 0 3 3 4, dy 0 2 2 4, loss 6, ds (0 6 6 12)/(0 0 0 -8), after step 1 W1 [[.64,1.16],[.64,1.16]], W2 (2.76,-2.08), loss .94; step 10 loss .04, step 50 < .01, print [0. 1. 1. 0.] - next: softmax + multi-class (scores become probabilities)
 - 17 - softmax: e = np.exp(z), p = e / e.sum(); z = 2 1 0 (cat dog bird, sum 3) -> e 7.39 2.72 1, total 11.11 -> p .67 .24 .09 (sum 1.0, prints cat); big scores 1002 1001 1000 give inf/nan unless z - z.max() (0, -1, -2), same chances - next: mini-batches and SGD (a small handful of rows per step, loss falls faster)
 - 18 - mini-batches: X = arange(8)/4, y = 2X+1, loss0 8.88; bs 8 (5 steps) vs bs 2 (20 steps), lr 0.1, 5 epochs, shuffle 2 4 3 6 5 0 1 7, first batch rows 2,4 err -2,-3 -> w 0.2, b 0.25; print 8 1.1 / 2 0.04 - next: momentum and Adam (ball in a ravine, zigzag vs glide)
+- 19 - momentum and Adam: loss 0.5*(x^2+20y^2), start (10,1) loss 60, d = (1,20)*p; plain lr .09 step 1 p (9.1,-0.8) then y flips (0.64), loss 1.15; momentum lr .04, v = .7v + d, step 1 (9.6,0.2), step 2 v_x 16.6, loss 0.0; Adam lr .8, v/sqrt(s) = (1,1), step 1 (9.2,0.2), loss 0.01 (20 steps) - next: embeddings (words as vectors moving closer as they train)
 
 ## Queue (each builds on the last; reorder freely)
 | Next | Topic | What the viewer watches change | Stage |
@@ -74,7 +76,6 @@ History (what each part taught, what it promised next):
 | **Arc 1 - how a model learns** ||||
 | **Arc 2 - classic ML** ||||
 | **Arc 3 - neural networks** ||||
-| 19 | Momentum and Adam | a ball rolling through a ravine vs plain steps | contour |
 | **Arc 4 - the road to modern AI** ||||
 | 20 | Embeddings (words as vectors) | words moving closer as they train | 2D plane |
 | 21 | Tokenization (BPE) | the most common pair merging, step by step | token row |
@@ -90,5 +91,5 @@ History (what each part taught, what it promised next):
 ## Build notes
 - Engine lives in `engine/` (see README.md): `mlreel.html` is forked from the LeetCode `style3.html` with the reference look.
 - Stages so far: `linefit` (part 01: scatter + line + error bars, guess grid, numpy demo, loss bowl, loss curve,
-  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 12 used a new stage `perceptron`. Part 13 used a new stage `activation`. Part 14 used a new stage `network`. Part 15 used a new stage `backprop`. Part 16 used a new stage `train`. Part 17 used a new stage `softmax`. Part 18 used a new stage `minibatch`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
+  terminal + check, loop diagram, lr-too-big teaser). Part 02 used a new stage `lrates` (three side-by-side runs). Part 03 used a new stage `weights` (table + weight bars + overfit-curve teaser). Part 05 used a new stage `ridge`. Part 06 used a new stage `logistic`. Part 07 used a new stage `xent`. Part 08 used a new stage `knn`. Part 09 used a new stage `kmeans`. Part 10 used a new stage `tree`. Part 11 used a new stage `bayes`. Part 12 used a new stage `perceptron`. Part 13 used a new stage `activation`. Part 14 used a new stage `network`. Part 15 used a new stage `backprop`. Part 16 used a new stage `train`. Part 17 used a new stage `softmax`. Part 18 used a new stage `minibatch`. Part 19 used a new stage `ravine`. Part 04 used a new stage `split` (scatter + fitted curves + seen/new error chips + ridge teaser).
 - Part 01 final: `build/part-01/part-01-gradient-descent.mp4` (Kokoro voice).

@@ -1,0 +1,25 @@
+You think a smaller step is the only way to stop zigzagging? It is not. Training can remember where it was going.
+
+In this video, I will show you momentum and Adam, in one program of sixteen lines.
+
+Here is the task. A ravine. Very steep across, very flat along. The loss is a half of x squared plus twenty y squared, and we start at x equals ten, y equals one, where the loss is sixty. Plain steps have a problem. The ravine is steep across, so the step size must stay small, and then they crawl along the flat floor, flipping from wall to wall. What if the ball remembered?
+
+Line one, import numpy as np. Line two loops over three optimizers, each with its own L R: plain, zero point zero nine. Momentum, zero point zero four. Adam, zero point eight. Line three puts p at ten and one, with np dot array, and makes v and s, two arrays of zeros, with np dot zeros.
+
+Line four repeats twenty steps, and t counts from one. Line five, d is the slope: np dot array of one and twenty, times p. The slope is steep in y, and gentle in x.
+
+Lines six and seven, plain. The step is just d. Lines eight to ten, momentum. v equals zero point seven times the old v, plus d. The step is v. Slopes that keep pointing the same way add up, and slopes that flip cancel out.
+
+Lines eleven to fourteen, Adam. v is a running average of the slopes. s is a running average of the squared slopes, d squared. The step divides v by np dot square root of s, so every direction moves about the same amount, however steep. The one minus powers just correct the first few steps. Line fifteen, p minus L R times the step. Line sixteen prints the loss.
+
+Now run it. Plain, step one: d is ten and twenty, so p goes to nine point one, minus zero point eight. Y flipped sign. Next step, it flips back, to zero point six four. Wall to wall, and x has barely moved.
+
+Momentum, step one: v is d, and p goes to nine point six, zero point two. Step two: v for x is sixteen point six, bigger than the slope, nine point six. It is picking up speed.
+
+Adam, step one: v over the square root of s is one in both directions, so p moves zero point eight in both, to nine point two, zero point two. Same size steps, steep or flat.
+
+After twenty steps, the printout: plain, loss one point one five. Momentum, zero. Adam, zero point zero one. They all started at sixty.
+
+So the recap in one sentence: momentum adds up the slopes, Adam divides by their size, and both glide where plain steps zigzag.
+
+In part twenty, you'll see embeddings: words turned into vectors, moving closer together as they train.
