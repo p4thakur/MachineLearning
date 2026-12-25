@@ -1,0 +1,23 @@
+You think a computer knows what a word means? It does not. It only knows numbers. So how does a word become one?
+
+In this video, I will show you embeddings, in one program of eleven lines.
+
+Here is the task. Four words: cat, dog, king, queen. Each word gets a point on a plane, two numbers, its vector. Cat and dog show up together in text. So do king and queen. A good embedding puts words that go together close, and the rest far away. But we start with points that mean nothing. Can the pairs pull the points into place?
+
+Line one, import numpy as np. Line two, E is the table of vectors. np dot array writes four rows, one per word: cat at one, zero. Dog at zero, one. King at minus one, zero. Queen at zero, minus one. Line three lists the pairs: zero and one is cat with dog, two and three is king with queen.
+
+Line four is a little function, dist. It takes two row numbers, i and j, subtracts the two vectors, and np dot lin alg dot norm measures the length of the gap. Line five prints two distances before training: cat to dog, and cat to king.
+
+Line six repeats thirty times. Line seven takes each pair, i and j. Line eight, diff is E of i minus E of j, the gap between the two words. Line nine, minus equals: E of i moves zero point one of the gap toward its partner. Line ten, plus equals: E of j moves the same amount toward E of i. Both words step toward each other. Line eleven prints the distances again.
+
+Now run it. First the distances: cat to dog is one point four one. Cat to king is two.
+
+Step one, cat and dog. The gap, diff, is one, minus one. Cat moves from one, zero, to zero point nine, zero point one. Dog moves from zero, one, to zero point one, zero point nine. The two words are now one point one three apart, a fifth closer.
+
+Every step shrinks the gap by the same fifth. After thirty steps, cat and dog sit on the same spot, zero point five, zero point five. King and queen sit together too, at minus zero point five, minus zero point five.
+
+The printout: cat to dog, zero. Cat to king, one point four one. The partner is now right on top, and the stranger stays far away.
+
+So the recap in one sentence: an embedding is a table with one vector per word, and training pulls the vectors of words that go together closer.
+
+In part twenty-one, you'll see tokenization: how text is chopped into the pieces that get those rows, by merging the most common pair, step by step.
