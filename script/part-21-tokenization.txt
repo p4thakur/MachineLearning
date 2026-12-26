@@ -1,0 +1,21 @@
+You think ChatGPT reads words? It does not. It reads tokens, little pieces of text, and each piece is a row number in a table like the E from last time. So how does text get chopped into pieces?
+
+In this video, I will show you tokenization, in one program of fifteen lines.
+
+Here is the task. Our text is low, underscore, lower. The underscore is the space. That is nine letters. One row per letter would be wasteful, and one row per word could never handle a new word. The trick: find the pair of pieces that shows up most often, and glue it into one piece. Can a program find that pair by itself?
+
+Line one, import numpy as np. Line two, tokens is list of the text. Python's list splits the string into nine one letter pieces. Line three repeats two times, one merge each.
+
+Line four, pairs. Zip tokens with tokens from one onward, and every piece is joined to its right neighbour, with a space between. Line five, np dot unique with return counts true gives the distinct pairs, names, and how often each one shows up, counts. Line six, counts dot argmax is the position of the biggest count, and names at that position is the best pair. Line seven, best dot split cuts the best pair back into its two pieces, a and b.
+
+Line eight starts an empty list, out, and a position, i, at zero. Line nine loops while i is inside tokens. Line ten asks: do tokens i and the next one equal a and b? Line eleven, if yes, append a plus b, one glued piece, and jump two ahead. Line thirteen, if not, copy the piece and move one ahead. Line fourteen, tokens becomes out. Line fifteen prints how many pieces are left, and the pieces.
+
+Now run it. Step one. The text has eight pairs: l o, o w, w underscore, underscore l, l o, o w, w e, and e r. L o shows up two times. O w shows up two times. Every other pair, once. A tie, and argmax takes the first one: l o. Both l o pairs get glued. Nine pieces become seven: lo, w, underscore, lo, w, e, r.
+
+Step two. Now there are six pairs, and lo w shows up two times, more than any other. Glue it. Seven pieces become five: low, underscore, low, e, r.
+
+The printout: five pieces, low, underscore, low, e, r. Both lows are now one piece, with one row in the table, and the rest stay letters.
+
+So the recap in one sentence: tokenization counts the pairs, glues the most common one into a new piece, and repeats.
+
+In part twenty-two, you'll see a bigram language model: a table of counts that picks the next token and writes text by itself.
