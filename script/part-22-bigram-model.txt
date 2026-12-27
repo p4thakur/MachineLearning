@@ -1,0 +1,21 @@
+You think a language model is a mystery? It is not. The smallest one is just a table of counts. So how does a table of counts write text?
+
+In this video, I will show you a bigram language model, in one program of fifteen lines.
+
+Here is the task. Our text is thirteen tokens, using the four pieces from last time: low, underscore, e, and r. It reads: low, underscore, low, e, r, underscore, low, underscore, low, underscore, low, e, r. The model must write new text that looks like it. The trick: look at one token, and count which token came right after it. Can a table of counts pick the next token?
+
+Line one, import numpy as np. Line two, vocab lists the four tokens, so low is row zero, underscore is row one, e is row two, r is row three. Line three, text is the thirteen tokens, and dot split cuts the string into a list. Line four, np dot array of vocab dot index of each word turns the words into row numbers, ids.
+
+Line five, np dot zeros makes a four by four table of zeros, C. Row is the token we are on, column is the token that came next. Line six loops over zip of ids with ids from one onward, so a is a token and b is the token right after it. Line seven, C of a, b plus equals one, adds one tally to that cell.
+
+Line eight, C divided by C dot sum with axis equals one, keepdims true, divides every row by its own total. Counts become chances, P, and every row adds up to one. Line nine, rng is np dot random dot default rng with seed two. Line ten, t starts at zero, the token low. Line eleven, out starts as a list with low in it.
+
+Line twelve repeats five times. Line thirteen, rng dot choice picks one of the four tokens, using the chances in row t of P. Line fourteen appends that word to out. Line fifteen prints the words joined by spaces.
+
+Now run it. Step one. The text has twelve pairs. Low is followed by underscore three times, and by e two times. That is five in the row for low, so the chances are zero point six and zero point four. Underscore is always followed by low, four times, so its chance is one. E is always followed by r, two times. R is followed by underscore once.
+
+Now write. Start at low. The draw picks underscore. From underscore, the only choice is low. From low, this time, the draw picks e. Then r, then underscore. The printout: low, underscore, low, e, r, underscore. Six tokens, the same pattern as the training text, written by a table.
+
+So the recap in one sentence: a bigram model counts which token follows which, turns the counts into chances, and draws the next token again and again.
+
+But it only ever looks one token back. In part twenty-three, you'll see attention: one word looking at every word before it, with a weight for each.
