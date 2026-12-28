@@ -1,0 +1,23 @@
+You think attention is a mystery? It is not. It is a dot product and a softmax, two things you already know. So how does one word look at the words before it?
+
+In this video, I will show you attention, in one program of ten lines.
+
+Here is the task. Our text is five tokens: low, underscore, low, e, r. Last time, a bigram looked only one token back. Now the last token, r, must look at all four tokens before it, and decide how much each one matters. The trick: give every token two numbers, and score each word by how well it lines up with r.
+
+Line one, import numpy as np. Line two, words lists the five tokens. Line three, np dot array builds E, one row of two numbers for each token. Low is two, zero. Underscore is zero, one. Low again is two, zero. E is one, two. And r is one, one.
+
+Line four, q is E at row four. That is the vector of r, the one who is looking. We call it the query. Line five, X is E up to row four, the four words before it.
+
+Line six, s equals X at q. The at sign takes a dot product of each row of X with q, and gives one score per word. Line seven, e is np dot exp of s. Line eight, w is e divided by e dot sum. That is softmax, from part seventeen. Scores become weights that add up to one.
+
+Line nine, out equals w at X. The weights mix the four rows into one new row. Line ten prints the weights, and the mixed row, each rounded to two places.
+
+Now run it. Step one. The scores. Low, two times one, plus zero times one, is two. Underscore is zero plus one, which is one. Low again is two. E is one plus two, which is three. So the scores are two, one, two, three.
+
+Next, softmax. The exponentials are seven point four, two point seven, seven point four, and twenty point one. Their total is thirty seven point six. So the weights are zero point two, zero point zero seven, zero point two, and zero point five three. Most of the attention goes to e.
+
+Last, the mix. Weights times rows gives one point three two, and one point one four. The new r is mostly a blend of e and the two lows.
+
+So the recap in one sentence: attention scores each earlier word with a dot product, turns the scores into weights with softmax, and mixes the words by those weights.
+
+But here the same vector was both the question and the answer. In part twenty-four, you'll see self-attention with three separate matrices: query, key, and value.
