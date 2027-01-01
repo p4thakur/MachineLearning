@@ -1,0 +1,21 @@
+You think attention only works when the question and the answer are the same vector? It does not. Real attention splits one word into three roles, with three small matrices. So what are they?
+
+In this video, I will show you self-attention, in one program of eleven lines.
+
+Here is the task. Same five tokens as last time: low, underscore, low, e, r. Same numbers. The last token, r, must look back at the four tokens before it. Last time, one vector played every role. Now each token gets three different views of itself: a query, to ask. A key, to be matched. And a value, to be handed over.
+
+Line one, import numpy as np. Line two, np dot array builds E, the same five rows of two numbers as before. Line three, W q is a two by two matrix. It is the identity, so the query stays the same. Line four, W k swaps the two numbers. Line five, W v leaves the first number alone, and doubles the second.
+
+Line six, E at W q, E at W k, and E at W v. The at sign multiplies the whole table by a matrix, so we get Q, K, and V, five rows each.
+
+Line seven, s equals Q at row four, times K of the first four rows, dot T. Dot T flips K, so the at sign gives one score for each earlier word: the query of r, matched against every key. Line eight, e is np dot exp of s. Line nine, w is e divided by e dot sum, the softmax. Line ten, out equals w at V of the first four rows. The weights now mix the values, not the keys. Line eleven prints the weights, and the mixed row, rounded to two places.
+
+Now run it. Step one. The keys. Low, two, zero, swapped, becomes zero, two. Underscore becomes one, zero. E, one, two, becomes two, one. The query of r is one, one. So the scores are two, one, two, three.
+
+Next, softmax. The weights are zero point two, zero point zero seven, zero point two, and zero point five three. The same weights as last time, because the keys are just the old rows, swapped.
+
+Last, the mix, and here is the change. The values are two, zero. Zero, two. Two, zero. And one, four. Weights times values gives one point three two, and two point two eight. Last time the answer was one point three two, and one point one four. Same attention, different content, because the value matrix decides what gets handed over.
+
+So the recap in one sentence: a query is matched against keys to make the weights, and the weights mix the values.
+
+But one r is only one word. In part twenty-five, you'll see the transformer block: attention, then a small network, with the result added back to its own input.
