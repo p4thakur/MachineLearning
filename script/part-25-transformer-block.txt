@@ -1,0 +1,25 @@
+You think a transformer is a mysterious black box? It is not. It is one block, repeated. The block has just two parts, and a shortcut. So what are they?
+
+In this video, I will show you a transformer block, in one program of fifteen lines.
+
+Here is the task. Same five tokens as last time, same numbers. The last token, r, is the vector one, one. The block must update it: first by looking at the words before it, then by thinking about what it found. And it must never forget where it started.
+
+Line one, import numpy as np. Line two, np dot array builds E, the five rows of two numbers. Line three, W k swaps the two numbers. Line four, W v doubles the second. Line five, W one is a two by two matrix for the small network. Line six, W two is another. Line seven, x is E at row four. That is r.
+
+Lines eight to eleven are the attention from part twenty-four. Line eight, s is x, at, E of the first four rows times W k, then dot T. Line nine, e is np dot exp of s. Line ten, w is e divided by e dot sum. Line eleven, a is w, at, E of the first four rows times W v. That is the mix.
+
+Line twelve is the shortcut. x equals x plus a. The new information is added to the old, not swapped in. This is called a residual connection.
+
+Line thirteen, h is np dot maximum of zero and x at W one. That is the small network: a matrix, then ReLU. Line fourteen, x equals x plus h at W two. The small network adds its answer, again on top of the input. Then line fifteen prints x, rounded to two places.
+
+Now run it. Step one, attention. The weights are zero point two, zero point zero seven, zero point two, and zero point five three, and the mix a is one point three two, and two point two eight.
+
+Step two, the shortcut. x is one, one. Add a, and x becomes two point three two, and three point two eight.
+
+Step three, the small network. x at W one gives minus zero point nine six, and zero point nine six. ReLU turns the negative one into zero, so h is zero, and zero point nine six. Times W two, that is zero, and one point nine two.
+
+Step four, the shortcut again. Add it to x, and the block returns two point three two, and five point two one.
+
+So the recap in one sentence: a transformer block is attention, then a small network, and each one adds its answer onto its own input.
+
+But a block only changes a vector. Something has to turn it into a word. In part twenty-six, you'll see next token prediction: the block's output becomes chances for every word, and a temperature knob picks between safe and wild.
